@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .auth-section {
+        min-height: 100vh;
+        background: radial-gradient(circle at 20% 20%, rgba(13, 110, 253, 0.12), transparent 40%),
+            radial-gradient(circle at 80% 0%, rgba(255, 193, 7, 0.15), transparent 35%),
+            linear-gradient(135deg, #f8f9fb 0%, #eef2f7 100%);
+        display: flex;
+        align-items: center;
+        padding: 3rem 1rem;
+    }
+
+    .auth-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(13, 110, 253, 0.08);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        border-radius: 18px;
+        backdrop-filter: blur(6px);
+    }
+
+    .auth-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+    .auth-title {
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .auth-subtitle {
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-form label {
+        font-weight: 600;
+        color: #3a3f51;
+    }
+
+    .auth-form .form-control {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border-color: #e5e7eb;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .auth-form .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    }
+
+    .role-toggle .btn {
+        border-radius: 12px !important;
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+    }
+
+    .auth-actions .btn-primary {
+        border-radius: 12px;
+        padding: 0.85rem;
+        font-weight: 700;
+    }
+
+    .auth-footer {
+        color: #6c757d;
+    }
+
+    .auth-footer a {
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="card auth-card p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="auth-badge"><i class="fas fa-lock"></i> Безопасный вход</span>
+                        <i class="fas fa-sign-in-alt text-primary" style="font-size: 1.4rem;"></i>
+                    </div>
+                    <h2 class="auth-title mb-2">Вход в систему</h2>
+                    <p class="auth-subtitle">Выберите роль и войдите, чтобы продолжить покупки.</p>
+
+                    <div class="mb-4 role-toggle">
+                        <label class="form-label fw-bold">Тип входа</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="role" id="role_customer" value="customer"
+                                checked>
+                            <label class="btn btn-outline-primary" for="role_customer">
+                                <i class="fas fa-user"></i> Покупатель
+                            </label>
+
+                            <input type="radio" class="btn-check" name="role" id="role_employee" value="employee">
+                            <label class="btn btn-outline-primary" for="role_employee">
+                                <i class="fas fa-briefcase"></i> Сотрудник
+                            </label>
+                        </div>
+                    </div>
+
+                    {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" id="loginForm" class="auth-form">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                placeholder="you@example.com" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Пароль</label>
+                            <input type="password" class="form-control" id="password" name="password"
+                                placeholder="••••••••" required>
+                        </div>
+
+                        <div class="auth-actions">
+                            <button type="submit" class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-sign-in-alt"></i> Войти
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center auth-footer mt-3">
+                        <p class="mb-0">Нет аккаунта? <a href="/register">Зарегистрируйтесь</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Сохранить выбор роли в localStorage
+    document.querySelectorAll('input[name="role"]').forEach(radio => {
+        radio.addEventListener('change', function () {
+            localStorage.setItem('selectedRole', this.value);
+        });
+    });
+
+    // Восстановить выбор роли из localStorage
+    window.addEventListener('DOMContentLoaded', function () {
+        const savedRole = localStorage.getItem('selectedRole');
+        if (savedRole) {
+            document.getElementById('role_' + savedRole).checked = true;
+        }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const role = document.querySelector('input[name="role"]:checked').value;
+
+        // Сохранить выбор роли
+        localStorage.setItem('selectedRole', role);
+
+        // Отправить форму с JSON
+        fetch('/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                role: role
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Успешный вход
+                    // Redirect based on actual role returned by server (handles courier/admin/customer/warehouse)
+                    const actualRole = data.role || role;
+                    if (actualRole === 'employee' || actualRole === 'admin') {
+                        window.location.href = '/admin';
+                    } else if (actualRole === 'courier') {
+                        window.location.href = '/courier';
+                    } else if (actualRole === 'warehouse') {
+                        window.location.href = '/warehouse';
+                    } else {
+                        window.location.href = '/catalog';
+                    }
+                } else {
+                    // Ошибка логина
+                    alert(data.error || 'Ошибка при входе');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при входе: ' + error.message);
+            });
+    });
+</script>
+{% endblock %}

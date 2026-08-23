@@ -1,0 +1,871 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет - Step To Trap{% endblock %}
+
+{% block content %}
+<style>
+    .profile-container {
+        min-height: 100vh;
+        background-color: var(--background-light);
+    }
+
+    .profile-navbar-horizontal {
+        background: var(--background-white);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .profile-navbar-horizontal .nav-tabs {
+        border: none;
+        margin: 0;
+        padding: 0 30px;
+    }
+
+    .profile-navbar-horizontal .nav-item {
+        margin: 0;
+    }
+
+    .profile-navbar-horizontal .nav-link {
+        color: var(--text-dark);
+        padding: 15px 25px;
+        border: none;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .profile-navbar-horizontal .nav-link:hover {
+        background-color: var(--background-light);
+        color: var(--primary-accent);
+    }
+
+    .profile-navbar-horizontal .nav-link.active {
+        background-color: transparent;
+        color: var(--primary-accent);
+        border-bottom-color: var(--primary-accent);
+    }
+
+    .profile-main {
+        flex: 1;
+        padding: 30px;
+    }
+
+    .section-content {
+        display: none;
+    }
+
+    .section-content.active {
+        display: block;
+    }
+
+    .profile-header {
+        margin-bottom: 30px;
+    }
+
+    .profile-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background-color: #E3F2FD;
+        color: #1976D2;
+    }
+
+    .status-processing {
+        background-color: #FFF3E0;
+        color: #F57C00;
+    }
+
+    .status-ready {
+        background-color: #E8F5E9;
+        color: #388E3C;
+    }
+
+    .status-shipped {
+        background-color: #F3E5F5;
+        color: #7B1FA2;
+    }
+
+    .status-delivered {
+        background-color: #E8F5E9;
+        color: #2E7D32;
+    }
+
+    .status-cancelled {
+        background-color: #FDECEA;
+        color: #C62828;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="profile-navbar-horizontal">
+        <ul class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link active" href="#" data-section="profile"><i class="fas fa-user"></i>
+                    <span>Профиль</span></a></li>
+            {% if session.get('role') == 'customer' %}
+            <li class="nav-item"><a class="nav-link" href="#" data-section="orders"><i class="fas fa-box"></i> <span>Мои
+                        заказы</span></a></li>
+            {% endif %}
+            <li class="nav-item ms-auto"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i>
+                    <span>Выход</span></a></li>
+        </ul>
+    </div>
+    <div class="profile-main container-fluid">
+        <div class="profile-header">
+            <h1>Личный кабинет</h1>
+            <div>Привет, <span id="userNameHeader">{{ session.get('first_name', 'Покупатель') }}</span>!</div>
+        </div>
+
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-12">
+                <!-- Profile Section -->
+                <div id="profileSection" class="section-content active">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Мой профиль</h5>
+                            <small class="text-muted">Управление личной информацией</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="firstName" placeholder="Иван" readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Фамилия</label>
+                                <input type="text" class="form-control" id="lastName" placeholder="Петров" readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" placeholder="ivan@example.com"
+                                    readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Телефон</label>
+                                <input type="tel" class="form-control" id="phone" placeholder="+7 (999) 123-45-67"
+                                    readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Адрес</label>
+                                <input type="text" class="form-control" id="address" placeholder="Москва, ул. Пример, 1"
+                                    readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Бонусные баллы</label>
+                                <input type="text" class="form-control" id="loyaltyPoints" value="0" readonly>
+                                <div class="form-text">1 балл = 1 рублю</div>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" id="editProfileBtn"
+                                onclick="toggleEditMode()">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                            <button type="button" class="btn btn-success d-none" id="saveProfileBtn"
+                                onclick="saveProfile()">
+                                <i class="fas fa-save"></i> Сохранить изменения
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Section -->
+                <div id="ordersSection" class="section-content">
+                    <h4 class="mb-3">Мои заказы</h4>
+                    <div id="ordersList">
+                        <!-- Orders will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Order Details Modal -->
+                <div class="modal fade" id="orderDetailsModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Детали заказа #<span id="orderDetailId"></span></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <p><strong>Дата заказа:</strong> <span id="orderDetailDate"></span></p>
+                                        <p><strong>Статус:</strong> <span id="orderDetailStatus"></span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Сумма:</strong> <span id="orderDetailPrice"></span> ₽</p>
+                                        <p><strong>Адрес доставки:</strong> <span id="orderDetailAddress"></span></p>
+                                    </div>
+                                </div>
+
+                                <h6>Товары в заказе:</h6>
+                                <div id="orderDetailItems" class="table-responsive">
+                                    <!-- Items will be loaded here -->
+                                </div>
+                                <div id="orderDetailActions" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Оставить отзыв: <span id="reviewProductName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="reviewProductId" value="">
+                <div class="mb-2">
+                    <label class="form-label">Оценка</label>
+                    <select id="reviewRating" class="form-select">
+                        <option value="5">5 — Отлично</option>
+                        <option value="4">4 — Хорошо</option>
+                        <option value="3">3 — Удовлетворительно</option>
+                        <option value="2">2 — Плохо</option>
+                        <option value="1">1 — Очень плохо</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Комментарий</label>
+                    <textarea id="reviewComment" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Фото (опционально)</label>
+                    <input type="file" id="reviewPhoto" class="form-control" accept="image/*" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button class="btn btn-primary" onclick="submitReview()">Отправить отзыв</button>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+    // helper to parse timestamps reliably (used across this script)
+    // Treat naive timestamps (no timezone) as LOCAL time to avoid +3h offsets.
+    function parseTimestamp(ts) {
+        if (!ts) return null;
+        try {
+            // If explicit timezone present, let Date handle it
+            if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(ts)) return new Date(ts);
+            // Parse YYYY-MM-DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS as local
+            const m = ts.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+            if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+            return new Date(ts);
+        } catch (e) { return new Date(ts); }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        loadUserProfile();
+        loadUserReturns();
+
+        // Navigation
+        const links = document.querySelectorAll('.profile-navbar-horizontal .nav-link');
+        const sections = document.querySelectorAll('.section-content');
+
+        links.forEach(link => {
+            link.addEventListener('click', function (e) {
+                if (this.getAttribute('href') !== '/logout') {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+
+                    links.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    sections.forEach(s => s.classList.remove('active'));
+                    const targetSection = document.getElementById(sectionId + 'Section');
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                    }
+
+                    // Load data for specific sections
+                    if (sectionId === 'orders') {
+                        loadOrders();
+                    }
+                }
+            });
+        });
+
+        // Auto-open tab from URL params
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            const orderId = params.get('order_id');
+            if (tab === 'orders') {
+                const ordersLink = Array.from(links).find(l => l.dataset.section === 'orders');
+                if (ordersLink) {
+                    ordersLink.click();
+                } else {
+                    // Fallback: manually activate section
+                    sections.forEach(s => s.classList.remove('active'));
+                    const targetSection = document.getElementById('ordersSection');
+                    if (targetSection) targetSection.classList.add('active');
+                    loadOrders();
+                }
+                if (orderId) {
+                    // Give a tick to ensure list rendered, then expand
+                    setTimeout(() => toggleOrderDetails(parseInt(orderId, 10)), 600);
+                }
+            }
+        } catch (e) { /* ignore */ }
+    });
+
+    function loadUserProfile() {
+        fetch('/api/user/profile')
+            .then(response => response.json())
+            .then(user => {
+                // expose current user id for client-side checks
+                window.currentUserId = user.id;
+                const fullName = (user.first_name || '') + ' ' + (user.last_name || '');
+                const headerName = document.getElementById('userNameHeader');
+                if (headerName) {
+                    headerName.textContent = user.first_name || 'Покупатель';
+                }
+
+                document.getElementById('firstName').value = user.first_name || '';
+                document.getElementById('lastName').value = user.last_name || '';
+                document.getElementById('email').value = user.email || '';
+                document.getElementById('phone').value = user.phone || '';
+                const addressInput = document.getElementById('address');
+                if (addressInput) {
+                    addressInput.value = user.address || '';
+                }
+                const lp = document.getElementById('loyaltyPoints');
+                if (lp) lp.value = (user.loyalty_points || 0);
+            });
+    }
+
+    // Load user's existing return requests to prevent duplicate UI actions
+    function loadUserReturns() {
+        window.userReturnOrderItems = new Set();
+        window.userReturnsInfo = {}; // Store full return info: {order_item_id: {id, status, ...}}
+        fetch('/api/user/returns')
+            .then(r => r.json())
+            .then(rows => {
+                if (Array.isArray(rows)) {
+                    rows.forEach(rr => {
+                        if (rr.order_item_id) {
+                            window.userReturnOrderItems.add(Number(rr.order_item_id));
+                            window.userReturnsInfo[Number(rr.order_item_id)] = {
+                                id: rr.id,
+                                status: rr.status,
+                                inspection_result: rr.inspection_result
+                            };
+                        }
+                    });
+                }
+            })
+            .catch(() => { /* ignore */ });
+    }
+
+    function toggleEditMode() {
+        const isEditing = document.getElementById('firstName').hasAttribute('readonly');
+        const inputs = document.querySelectorAll('#profileSection input');
+
+        inputs.forEach(input => {
+            if (isEditing) {
+                input.removeAttribute('readonly');
+            } else {
+                input.setAttribute('readonly', true);
+            }
+        });
+
+        document.getElementById('editProfileBtn').classList.toggle('d-none');
+        document.getElementById('saveProfileBtn').classList.toggle('d-none');
+    }
+
+    function saveProfile() {
+        const data = {
+            first_name: document.getElementById('firstName').value,
+            last_name: document.getElementById('lastName').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            address: (document.getElementById('address') || {}).value || ''
+        };
+
+        fetch('/api/user/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Профиль успешно обновлен!');
+                    toggleEditMode(); // Exit edit mode
+                    loadUserProfile();
+                } else {
+                    alert(data.error || 'Не удалось обновить профиль');
+                }
+            })
+            .catch(() => alert('Ошибка при обновлении профиля'));
+    }
+
+    function loadOrders() {
+        fetch('/api/user/orders')
+            .then(response => response.json())
+            .then(orders => {
+                const ordersList = document.getElementById('ordersList');
+
+                if (orders.length === 0) {
+                    ordersList.innerHTML = '<div class="alert alert-info"><i class="fas fa-box"></i> У вас нет заказов</div>';
+                    return;
+                }
+
+                let html = '';
+                orders.forEach(order => {
+                    const statusText = {
+                        'pending': 'Новый',
+                        'processing': 'В обработке',
+                        'ready': 'Готов',
+                        'shipped': 'Отправлен',
+                        'delivered': 'Доставлен',
+                        'cancelled': 'Отменён'
+                    }[order.status] || order.status;
+                    const statusClass = `status-${order.status}`;
+
+                    html += `
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 style="cursor: pointer; color: #000;" onclick="toggleOrderDetails(${order.id})">Заказ #${order.id}</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>${parseTimestamp(order.created_at).toLocaleDateString('ru-RU')}</small>
+                                    </p>
+                                    <div class="text-muted small mt-2" id="orderSummary-${order.id}"><i class='fas fa-spinner fa-spin'></i> Загрузка состава...</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="mb-0">
+                                        <span class="status-badge ${statusClass}">
+                                            ${statusText}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <p class="fw-bold mb-0">${order.total_price} ₽</p>
+                                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="toggleOrderDetails(${order.id})">Состав заказа</button>
+                                    ${['pending', 'processing', 'ready'].includes(order.status) ? `<button class="btn btn-sm btn-outline-danger mt-2 ms-2" onclick="cancelOrder(${order.id})">Отменить</button>` : ''}
+                                </div>
+                            </div>
+                            <div id="orderDetails-${order.id}" class="mt-3" style="display:none;">
+                                <div class="alert alert-info mb-2" id="orderLoading-${order.id}"><i class="fas fa-spinner fa-spin"></i> Загрузка состава заказа...</div>
+                                <div id="orderItems-${order.id}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                });
+
+                ordersList.innerHTML = html;
+                // Загрузим краткое превью состава для каждой карточки
+                preloadOrderSummaries(orders);
+                // Если пришли из checkout с order_id — сразу раскрываем нужный заказ
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const orderIdParam = params.get('order_id');
+                    if (orderIdParam) {
+                        const oid = parseInt(orderIdParam, 10);
+                        if (!Number.isNaN(oid)) {
+                            // Небольшая задержка до отрисовки DOM
+                            requestAnimationFrame(() => toggleOrderDetails(oid));
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+            });
+    }
+
+    function toggleOrderDetails(orderId) {
+        const wrap = document.getElementById(`orderDetails-${orderId}`);
+        const loading = document.getElementById(`orderLoading-${orderId}`);
+        const itemsEl = document.getElementById(`orderItems-${orderId}`);
+        if (!wrap) return;
+        const isHidden = wrap.style.display === 'none' || wrap.style.display === '';
+        if (isHidden) {
+            wrap.style.display = 'block';
+            if (!wrap.dataset.loaded) {
+                loading.style.display = 'block';
+                fetch(`/api/user/orders/${orderId}`)
+                    .then(r => r.json())
+                    .then(order => {
+                        loading.style.display = 'none';
+                        let itemsHtml = '';
+                        let itemsTotalPrice = 0;
+                        let deliveryFeeValue = Number(order.delivery_fee || 0);
+                        let usedPoints = Number(order.used_points || 0);
+                        let totalPrice = Number(order.total_price || 0);
+                        if (order.items && order.items.length > 0) {
+                            const showAction = order.status === 'delivered';
+                            itemsHtml = `<table class="table"><thead><tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th>${showAction ? '<th>Действие</th>' : ''}</tr></thead><tbody>`;
+                            order.items.forEach(item => {
+                                const name = item.name || '';
+                                const price = Number(item.price || 0);
+                                const qty = Number(item.quantity || 0);
+                                const sum = price * qty;
+                                itemsTotalPrice += sum;
+                                const sizeBadge = item.size ? ` <span class="badge bg-light text-primary" style="font-weight:500">размер: ${item.size}</span>` : '';
+                                const actionCell = showAction ? `<td id="actionBtn-${order.id}-${item.product_id}"></td>` : '';
+                                itemsHtml += `<tr><td>${name}${sizeBadge}</td><td>${qty}</td><td>${price.toLocaleString('ru-RU')} ₽</td><td><strong>${sum.toLocaleString('ru-RU')} ₽</strong></td>${actionCell}</tr>`;
+                            });
+                            itemsHtml += '</tbody></table>';
+                        } else {
+                            itemsHtml = '<div class="alert alert-info">Нет товаров в заказе</div>';
+                        }
+
+                        const summaryHtml = `
+                            <div class="mt-2 p-3" style="background:#f9f9f9;border-radius:8px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Подитог:</span><span><strong>${itemsTotalPrice.toLocaleString('ru-RU')} ₽</strong></span></div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Доставка:</span><span><strong>${deliveryFeeValue.toLocaleString('ru-RU')} ₽</strong></span></div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Списано баллов:</span><span><strong>${usedPoints.toLocaleString('ru-RU')} ₽</strong></span></div>
+                                <hr style="margin:8px 0;"/>
+                                <div style="display:flex;justify-content:space-between;"><span style="font-weight:600;">Итого:</span><span style="font-weight:600;color:#ff0000;">${totalPrice.toLocaleString('ru-RU')} ₽</span></div>
+                            </div>`;
+
+                        itemsEl.innerHTML = itemsHtml + summaryHtml;
+                        wrap.dataset.loaded = '1';
+
+                        // If order delivered, offer review buttons for items not yet reviewed by user
+                        if (order.status === 'delivered' && window.currentUserId) {
+                            order.items.forEach(item => {
+                                const container = document.getElementById(`actionBtn-${order.id}-${item.product_id}`);
+                                if (!container) return;
+                                // Check reviews for this product
+                                fetch(`/api/products/${item.product_id}/reviews`)
+                                    .then(r => r.json())
+                                    .then(reviews => {
+                                        const already = Array.isArray(reviews) && reviews.some(rv => rv.user_id === window.currentUserId);
+                                        if (!already) {
+                                            const btn = document.createElement('button');
+                                            btn.className = 'btn btn-sm btn-outline-primary me-2';
+                                            btn.textContent = 'Оставить отзыв';
+                                            btn.addEventListener('click', function (e) {
+                                                e.stopPropagation();
+                                                openReviewModal(item.product_id, item.name || 'Товар');
+                                            });
+                                            container.appendChild(btn);
+                                        } else {
+                                            const span = document.createElement('span');
+                                            span.className = 'text-muted me-2';
+                                            span.textContent = 'Вы уже оставили отзыв';
+                                            container.appendChild(span);
+                                        }
+
+                                        // Show return request button if within 7 days from delivery
+                                        try {
+                                            const deliveredAt = order.updated_at; // assumed delivered timestamp
+                                            let withinWindow = false;
+                                            if (deliveredAt) {
+                                                const d = parseTimestamp(deliveredAt);
+                                                if (d) {
+                                                    const now = new Date();
+                                                    withinWindow = (now - d) <= (7 * 24 * 3600 * 1000);
+                                                }
+                                            }
+                                            if (withinWindow) {
+                                                // If user already created a return for this order item, show message
+                                                const hasReturn = window.userReturnOrderItems && window.userReturnOrderItems.has(Number(item.id));
+                                                if (hasReturn) {
+                                                    const spanR = document.createElement('span');
+                                                    spanR.className = 'text-muted';
+                                                    const returnInfo = window.userReturnsInfo[Number(item.id)];
+                                                    if (returnInfo && returnInfo.status === 'approved') {
+                                                        // Show button to confirm shipment
+                                                        const confirmBtn = document.createElement('button');
+                                                        confirmBtn.className = 'btn btn-sm btn-info';
+                                                        confirmBtn.textContent = 'Подтвердить отправку товара';
+                                                        confirmBtn.addEventListener('click', function (e) {
+                                                            e.stopPropagation();
+                                                            confirmReturnShipment(returnInfo.id);
+                                                        });
+                                                        container.appendChild(confirmBtn);
+                                                    } else {
+                                                        const returnStatusMap = {
+                                                            'requested': 'На проверке',
+                                                            'approved': 'Одобрен (ожидаем отправку)',
+                                                            'received': 'Товар получен',
+                                                            'processed': 'Завершён',
+                                                            'rejected': 'Отклонён'
+                                                        };
+                                                        const displayStatus = returnInfo ? (returnStatusMap[returnInfo.status] || returnInfo.status) : null;
+                                                        spanR.textContent = displayStatus ? `Статус: ${displayStatus}` : 'Вы уже отправляли запрос на возврат';
+                                                        container.appendChild(spanR);
+                                                    }
+                                                } else {
+                                                    const retBtn = document.createElement('button');
+                                                    retBtn.className = 'btn btn-sm btn-outline-warning';
+                                                    retBtn.textContent = 'Запрос на возврат';
+                                                    retBtn.addEventListener('click', function (e) {
+                                                        e.stopPropagation();
+                                                        openReturnModal(item.id, item.name || 'Товар');
+                                                    });
+                                                    container.appendChild(retBtn);
+                                                }
+                                            } else {
+                                                // If outside window, optionally show disabled label
+                                                const span2 = document.createElement('span');
+                                                span2.className = 'text-muted';
+                                                span2.textContent = 'Срок возврата истёк';
+                                                container.appendChild(span2);
+                                            }
+                                        } catch (e) { /* ignore */ }
+                                    })
+                                    .catch(() => { /* ignore errors */ });
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        loading.style.display = 'none';
+                        itemsEl.innerHTML = '<div class="alert alert-danger">Не удалось загрузить состав заказа</div>';
+                        console.error(err);
+                    });
+            }
+        } else {
+            wrap.style.display = 'none';
+        }
+    }
+
+    // Подгружает краткий превью-состав (первые 1-2 товара и количество) в карточку заказа
+    function preloadOrderSummaries(orders) {
+        if (!Array.isArray(orders)) return;
+        orders.forEach(o => {
+            const sumEl = document.getElementById(`orderSummary-${o.id}`);
+            if (!sumEl) return;
+            fetch(`/api/user/orders/${o.id}`)
+                .then(r => r.json())
+                .then(order => {
+                    if (!order || !order.items || order.items.length === 0) {
+                        sumEl.textContent = 'Пока нет данных о составе';
+                        return;
+                    }
+                    const totalQty = order.items.reduce((s, it) => s + Number(it.quantity || 0), 0);
+                    const names = order.items.map(it => it.name).filter(Boolean);
+                    const preview = names.slice(0, 2).join(', ');
+                    const more = names.length > 2 ? ` и ещё ${names.length - 2}` : '';
+                    sumEl.textContent = `Товаров: ${totalQty} — ${preview}${more}`;
+                })
+                .catch(() => { sumEl.textContent = 'Не удалось загрузить состав'; });
+        });
+    }
+
+    function openReviewModal(productId, productName) {
+        document.getElementById('reviewProductId').value = productId;
+        document.getElementById('reviewProductName').textContent = productName;
+        document.getElementById('reviewRating').value = '5';
+        document.getElementById('reviewComment').value = '';
+        const photoInp = document.getElementById('reviewPhoto');
+        if (photoInp) photoInp.value = '';
+        const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+        modal.show();
+    }
+
+    // Return modal operations
+    function openReturnModal(orderItemId, productName) {
+        // create or reuse a small modal
+        let modalEl = document.getElementById('returnModal');
+        if (!modalEl) {
+            const html = `
+            <div class="modal fade" id="returnModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Запрос на возврат: <span id="returnProductName"></span></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="returnOrderItemId" />
+                            <div class="mb-2">
+                                <label class="form-label">Причина возврата</label>
+                                <textarea id="returnReason" class="form-control" rows="4"></textarea>
+                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label">Фото (опционально)</label>
+                                                <input type="file" id="returnPhoto" class="form-control" accept="image/*" />
+                                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                            <button class="btn btn-warning" id="submitReturnBtn">Отправить запрос</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            document.body.appendChild(wrapper.firstElementChild);
+            modalEl = document.getElementById('returnModal');
+            document.getElementById('submitReturnBtn').addEventListener('click', submitReturnRequest);
+        }
+        document.getElementById('returnProductName').textContent = productName;
+        document.getElementById('returnOrderItemId').value = orderItemId;
+        document.getElementById('returnReason').value = '';
+        const photoInput = document.getElementById('returnPhoto');
+        if (photoInput) photoInput.value = '';
+        const bs = new bootstrap.Modal(modalEl);
+        bs.show();
+    }
+
+    function submitReturnRequest() {
+        const orderItemId = document.getElementById('returnOrderItemId').value;
+        const reason = document.getElementById('returnReason').value || '';
+        const formData = new FormData();
+        formData.append('order_item_id', orderItemId);
+        formData.append('reason', reason);
+        const photoInput = document.getElementById('returnPhoto');
+        if (photoInput && photoInput.files && photoInput.files[0]) {
+            formData.append('photo', photoInput.files[0]);
+        }
+
+        fetch('/api/returns', {
+            method: 'POST',
+            body: formData
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.success) {
+                    alert('Запрос на возврат создан. Ожидайте инструкций.');
+                    const modalEl = document.getElementById('returnModal');
+                    const m = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    m.hide();
+                } else if (data && data.error) {
+                    alert(data.error);
+                } else {
+                    alert('Не удалось создать запрос на возврат');
+                }
+            })
+            .catch(err => {
+                console.error('Return request error:', err);
+                alert('Ошибка при создании запроса на возврат');
+            });
+    }
+
+    function submitReview() {
+        const productId = document.getElementById('reviewProductId').value;
+        const rating = document.getElementById('reviewRating').value;
+        const comment = document.getElementById('reviewComment').value;
+        const photoInput = document.getElementById('reviewPhoto');
+        const formData = new FormData();
+        formData.append('product_id', productId);
+        formData.append('rating', rating);
+        formData.append('comment', comment);
+        if (photoInput && photoInput.files && photoInput.files[0]) {
+            formData.append('photo', photoInput.files[0]);
+        }
+
+        fetch('/api/reviews', {
+            method: 'POST',
+            body: formData
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Спасибо! Отзыв добавлен.');
+                    const modalEl = document.getElementById('reviewModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    modal.hide();
+                } else {
+                    alert(data.error || 'Ошибка при отправке отзыва');
+                }
+            })
+            .catch(err => {
+                console.error('Review submit error:', err);
+                alert('Ошибка при отправке отзыва');
+            });
+    }
+
+    function addToCart(productId) {
+        fetch('/api/cart', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: 1
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Товар добавлен в корзину!');
+                } else if (data && data.error) {
+                    alert(data.error);
+                }
+            });
+    }
+
+    function cancelOrder(orderId) {
+        if (!confirm('Вы действительно хотите отменить этот заказ?')) return;
+
+        fetch(`/api/user/orders/${orderId}/cancel`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Заказ успешно отменён');
+                    // Refresh orders list and close modal if open
+                    loadOrders();
+                    const modalEl = document.getElementById('orderDetailsModal');
+                    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                    if (modalInstance) modalInstance.hide();
+                } else {
+                    alert(data.error || 'Не удалось отменить заказ');
+                }
+            })
+            .catch(err => {
+                console.error('Cancel order error:', err);
+                alert('Ошибка при попытке отменить заказ');
+            });
+    }
+
+    function confirmReturnShipment(returnId) {
+        if (!confirm('Вы подтверждаете, что отправили товар обратно в магазин?')) return;
+
+        fetch(`/api/user/returns/${returnId}/confirm-shipment`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Отправка подтверждена! Администратор проверит получение товара и вернёт деньги.');
+                    loadOrders(); // Refresh to update return status display
+                } else {
+                    alert(data.error || 'Не удалось подтвердить отправку');
+                }
+            })
+            .catch(err => {
+                console.error('Confirm return shipment error:', err);
+                alert('Ошибка при подтверждении отправки');
+            });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,1746 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог одежды - Step To Trap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .catalog-filters-panel {
+        border: 1px solid rgba(13, 110, 253, 0.08);
+        border-radius: 24px;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+
+    .catalog-filters-panel .card-body {
+        padding: 1.25rem;
+    }
+
+    .catalog-filters-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.25rem;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+
+    .catalog-filter-block {
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .catalog-filter-block:last-of-type {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+
+    .catalog-filter-block .form-label {
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        margin-bottom: 0.65rem;
+    }
+
+    .catalog-search-input,
+    .catalog-select,
+    .catalog-price-input {
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .catalog-search-input:focus,
+    .catalog-select:focus,
+    .catalog-price-input:focus {
+        border-color: rgba(13, 110, 253, 0.35);
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.10);
+    }
+
+    .catalog-select,
+    .catalog-search-input,
+    .catalog-price-input {
+        min-height: 46px;
+    }
+
+    .brand-filter-container,
+    .size-filter-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        max-height: 220px;
+        overflow-y: auto;
+        padding-right: 2px;
+    }
+
+    .brand-filter-container .form-check,
+    .size-filter-container .form-check {
+        margin: 0;
+        padding: 0;
+    }
+
+    .brand-filter-container .form-check-label,
+    .size-filter-container .form-check-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0.45rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #334155;
+        font-size: 0.88rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    .brand-filter-container .form-check-input,
+    .size-filter-container .form-check-input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .brand-filter-container .form-check-input:checked+.form-check-label,
+    .size-filter-container .form-check-input:checked+.form-check-label {
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 10px 24px rgba(13, 110, 253, 0.22);
+        transform: translateY(-1px);
+    }
+
+    .brand-filter-container .form-check-label:hover,
+    .size-filter-container .form-check-label:hover {
+        border-color: rgba(13, 110, 253, 0.35);
+        transform: translateY(-1px);
+    }
+
+    .catalog-swatch-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    #colorFilter button {
+        transition: all 0.2s ease;
+        position: relative;
+        border: 2px solid #e2e8f0 !important;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    #colorFilter button.active {
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12), 0 8px 18px rgba(13, 110, 253, 0.16) !important;
+        transform: scale(1.08);
+        border-color: #0d6efd !important;
+    }
+
+    #colorFilter button:hover {
+        transform: translateY(-1px) scale(1.04);
+    }
+
+    .catalog-action-btn {
+        border-radius: 14px;
+        min-height: 44px;
+        font-weight: 600;
+    }
+
+    .catalog-reset-btn {
+        border-radius: 14px;
+        min-height: 44px;
+        font-weight: 600;
+        border-color: #e2e8f0;
+        color: #475569;
+    }
+
+    #colorFilter button {
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    #colorFilter button.active {
+        box-shadow: 0 0 0 3px #0d6efd !important;
+        transform: scale(1.1);
+    }
+
+    #colorFilter button:hover {
+        transform: scale(1.05);
+    }
+
+    .product-card {
+        border: none;
+        background: #fff;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .product-image-container {
+        height: 320px;
+        overflow: hidden;
+        background: #ffffff;
+        position: relative;
+    }
+
+    .product-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 58%;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image-container img {
+        transform: scale(1.05);
+    }
+
+    .product-card .card-body {
+        padding: 12px 8px;
+    }
+
+    .product-card .card-title {
+        font-size: 13px;
+        font-weight: 500;
+        margin: 0 0 6px 0;
+        line-height: 1.3;
+        height: 26px;
+        overflow: hidden;
+    }
+
+    .product-card .card-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+    }
+
+    .product-btn-group {
+        display: flex;
+        gap: 4px;
+    }
+
+    .favorite-btn {
+        padding: 6px 8px;
+        font-size: 12px;
+        border: none;
+    }
+
+    .cart-btn {
+        padding: 6px 8px;
+        font-size: 12px;
+        flex-grow: 1;
+    }
+
+    /* Make carousel arrows more visible */
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23ff5252' viewBox='0 0 16 16'%3E%3Cpath d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E");
+        background-size: 1.2rem 1.2rem;
+        width: 2.2rem;
+        height: 2.2rem;
+        opacity: 1;
+    }
+
+    .carousel-control-next-icon {
+        transform: rotate(180deg);
+    }
+
+    /* Review arrow on product card */
+    .review-arrow {
+        position: absolute;
+        left: 8px;
+        bottom: 8px;
+        z-index: 20;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 6px 8px;
+        border-radius: 6px;
+    }
+
+    .product-card:hover .review-arrow {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Modal carousel styles */
+    #modalProductCarousel .carousel-control-prev,
+    #modalProductCarousel .carousel-control-next {
+        width: 45px;
+        opacity: 1;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    #modalProductCarousel .carousel-control-prev-icon,
+    #modalProductCarousel .carousel-control-next-icon {
+        width: 35px;
+        height: 35px;
+        background-color: rgba(0, 0, 0, 0.7);
+        border-radius: 50%;
+    }
+
+    #modalProductCarousel .carousel-control-prev:hover .carousel-control-prev-icon,
+    #modalProductCarousel .carousel-control-next:hover .carousel-control-next-icon {
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+
+    .catalog-card-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .catalog-modal-image-frame {
+        height: 420px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #ffffff;
+    }
+
+    .modal-size-selector {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .size-option-btn {
+        padding: 8px 14px;
+        border: 2px solid #dee2e6;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        min-width: 45px;
+        text-align: center;
+    }
+
+    .size-option-btn:hover {
+        border-color: #0d6efd;
+        background: #f0f7ff;
+    }
+
+    .size-option-btn.active {
+        background: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }
+
+    .catalog-modal-image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .product-image-container {
+            height: 250px;
+        }
+
+        .catalog-modal-image-frame {
+            height: 300px;
+        }
+    }
+
+    /* Zoom lens in catalog product modal */
+    .catalog-zoom-container {
+        position: relative;
+        cursor: zoom-in;
+    }
+
+    .catalog-zoom-img {
+        transition: transform 0.08s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+    }
+
+    .catalog-zoom-container.zoom-active .catalog-zoom-img {
+        transform: scale(2.2);
+    }
+
+    .catalog-zoom-lens {
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        border: 2px solid rgba(13, 110, 253, 0.85);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        background: rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+        display: none;
+        z-index: 6;
+    }
+
+    .catalog-zoom-container.zoom-active .catalog-zoom-lens {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <script type="application/json"
+        id="current-user-json">{{ {'id': session.user_id, 'role': session.role}|tojson if session.user_id else 'null' }}</script>
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card shadow-sm sticky-top catalog-filters-panel" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="catalog-filters-title">
+                        <i class="fas fa-filter"></i> Фильтры
+                    </h5>
+
+                    <!-- Search -->
+                    <div class="catalog-filter-block">
+                        <label class="form-label fw-bold">Поиск</label>
+                        <input type="text" class="form-control catalog-search-input" id="searchInput"
+                            placeholder="Поиск товаров...">
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="catalog-filter-block">
+                        <label class="form-label fw-bold">Категория</label>
+                        <select class="form-select catalog-select" id="categoryFilter">
+                            <option value="all">Все категории</option>
+                            <option value="men">Мужское</option>
+                            <option value="women">Женское</option>
+                            <option value="upperwear">Верхняя одежда</option>
+                            <option value="accessories">Аксессуары</option>
+                            <option value="footwear">Обувь</option>
+                        </select>
+                    </div>
+
+                    <!-- Brand Filter -->
+                    <div class="catalog-filter-block">
+                        <label class="form-label fw-bold">Бренд</label>
+                        <div class="brand-filter-container">
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="stone island"
+                                    id="brand-stone-island">
+                                <label class="form-check-label" for="brand-stone-island">Stone Island</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="cav empt"
+                                    id="brand-cav-empt">
+                                <label class="form-check-label" for="brand-cav-empt">Cav Empt</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="c.p. company"
+                                    id="brand-cp-company">
+                                <label class="form-check-label" for="brand-cp-company">C.P. Company</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="a cold wall"
+                                    id="brand-a-cold-wall">
+                                <label class="form-check-label" for="brand-a-cold-wall">A Cold Wall</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="nike"
+                                    id="brand-nike">
+                                <label class="form-check-label" for="brand-nike">Nike</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="true religion"
+                                    id="brand-true-religion">
+                                <label class="form-check-label" for="brand-true-religion">True Religion</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input brand-checkbox" type="checkbox" value="ferragamo"
+                                    id="brand-ferragamo">
+                                <label class="form-check-label" for="brand-ferragamo">Ferragamo</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Size Filter -->
+                    <div class="catalog-filter-block">
+                        <label class="form-label fw-bold">Размер</label>
+                        <div class="size-filter-container">
+                            <div class="form-check">
+                                <input class="form-check-input size-checkbox" type="checkbox" value="XS" id="size-xs">
+                                <label class="form-check-label" for="size-xs">XS</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input size-checkbox" type="checkbox" value="S" id="size-s">
+                                <label class="form-check-label" for="size-s">S</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input size-checkbox" type="checkbox" value="M" id="size-m">
+                                <label class="form-check-label" for="size-m">M</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input size-checkbox" type="checkbox" value="L" id="size-l">
+                                <label class="form-check-label" for="size-l">L</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input size-checkbox" type="checkbox" value="XL" id="size-xl">
+                                <label class="form-check-label" for="size-xl">XL</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input size-checkbox" type="checkbox" value="XXL" id="size-xxl">
+                                <label class="form-check-label" for="size-xxl">XXL</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Filter -->
+                    <div class="catalog-filter-block">
+                        <label class="form-label fw-bold">Цвет</label>
+                        <div class="catalog-swatch-group" id="colorFilter">
+                            <button class="btn btn-sm btn-outline-secondary active" data-color="all"
+                                style="border-radius: 50%; width: 40px; height: 40px; padding: 0;">
+                                <i class="fas fa-palette"></i>
+                            </button>
+                            <button class="btn btn-sm" data-color="black"
+                                style="background-color: #000; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Чёрный"></button>
+                            <button class="btn btn-sm" data-color="white"
+                                style="background-color: #fff; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Белый"></button>
+                            <button class="btn btn-sm" data-color="red"
+                                style="background-color: #dc3545; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Красный"></button>
+                            <button class="btn btn-sm" data-color="blue"
+                                style="background-color: #0d6efd; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Синий"></button>
+                            <button class="btn btn-sm" data-color="green"
+                                style="background-color: #198754; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Зелёный"></button>
+                            <button class="btn btn-sm" data-color="yellow"
+                                style="background-color: #ffc107; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Жёлтый"></button>
+                            <button class="btn btn-sm" data-color="grey"
+                                style="background-color: #6c757d; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Серый"></button>
+                            <button class="btn btn-sm" data-color="brown"
+                                style="background-color: #8B4513; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Коричневый"></button>
+                            <button class="btn btn-sm" data-color="pink"
+                                style="background-color: #d63384; border-radius: 50%; width: 40px; height: 40px; border: 2px solid #dee2e6;"
+                                title="Розовый"></button>
+                        </div>
+                    </div>
+
+                    <!-- Price Range Filter -->
+                    <div class="catalog-filter-block">
+                        <label class="form-label fw-bold">Цена</label>
+                        <div class="d-flex gap-2 mb-2">
+                            <input type="number" class="form-control catalog-price-input" id="priceFrom"
+                                placeholder="От" min="0">
+                            <input type="number" class="form-control catalog-price-input" id="priceTo" placeholder="До"
+                                min="0">
+                        </div>
+                        <button class="btn btn-primary w-100 catalog-action-btn" onclick="applyFilters()">
+                            <i class="fas fa-check"></i> Применить
+                        </button>
+                    </div>
+
+                    <!-- Reset Filters -->
+                    <button class="btn btn-outline-secondary w-100 catalog-reset-btn" onclick="resetFilters()">
+                        <i class="fas fa-redo"></i> Сбросить фильтры
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Каталог товаров</h2>
+                {% if session.get('role') == 'warehouse' %}
+                <a href="/warehouse" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left"></i> В панель кладовщика
+                </a>
+                {% elif session.get('role') == 'courier' %}
+                <a href="/courier" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left"></i> В панель курьера
+                </a>
+                {% elif session.get('role') == 'admin' %}
+                <a href="/admin" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left"></i> В панель администратора
+                </a>
+                {% endif %}
+            </div>
+            <div class="row g-4" id="productsGrid">
+                <!-- Products will be loaded here by JavaScript -->
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="position-relative" style="height: 200px; overflow: hidden;">
+                            <img src="{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}"
+                                class="card-img-top h-100 w-100 object-fit-cover" alt="Загрузка...">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Загрузка...</h5>
+                            <p class="card-text text-muted">Пожалуйста, подождите</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal fade" id="productDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productDetailTitle">Подробная информация</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Image Carousel -->
+                        <div id="modalProductCarousel" class="carousel slide" data-bs-ride="false">
+                            <div class="carousel-inner" id="modalCarouselInner">
+                                <div class="carousel-item active">
+                                    <div class="position-relative rounded catalog-modal-image-frame">
+                                        <img src="{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}"
+                                            class="card-img-top h-100 w-100 object-fit-cover" alt="Изображение товара">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Carousel controls -->
+                            <button class="carousel-control-prev" type="button" data-bs-target="#modalProductCarousel"
+                                data-bs-slide="prev" id="modalCarouselPrev" style="display: none;">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Предыдущее</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#modalProductCarousel"
+                                data-bs-slide="next" id="modalCarouselNext" style="display: none;">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Следующее</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 id="productDetailName">Название товара</h4>
+                        <h3 class="text-primary mb-3" id="productDetailPrice">0 ₽</h3>
+
+                        <!-- Product Details -->
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Цвет</small>
+                                    <strong id="productDetailColor">Не указан</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Категория</small>
+                                    <strong id="productDetailCategory">Не указана</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Тип</small>
+                                    <strong id="productDetailType">Не указан</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Размер</small>
+                                    <strong id="productDetailSize">Не указан</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="productDetailDescription">Описание товара</p>
+                        <div class="mb-3">
+                            <label class="form-label">Количество:</label>
+                            <div class="input-group" style="width: 120px;">
+                                <button class="btn btn-outline-secondary" type="button" id="decreaseQty">−</button>
+                                <input type="text" class="form-control text-center" id="productQty" value="1" readonly>
+                                <button class="btn btn-outline-secondary" type="button" id="increaseQty">+</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Выберите размер:</label>
+                            <div id="sizeSelector" class="modal-size-selector"></div>
+                            <small class="text-muted d-block" id="sizeWarningText" style="display: none;">Пожалуйста,
+                                выберите размер</small>
+                        </div>
+                        <p class="text-muted mb-3">
+                            <i class="fas fa-check-circle text-success"></i> В наличии: <span
+                                id="productDetailStock">0</span> шт.
+                        </p>
+                        <button class="btn btn-primary btn-lg w-100" id="addToCartBtn">
+                            <i class="fas fa-shopping-cart"></i> Добавить в корзину
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Modal for catalog cards -->
+<div class="modal fade" id="catalogReviewsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="catalogReviewsModalTitle">Отзывы</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="catalogReviewsModalBody">
+                <!-- Filled dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CURRENT_USER = (function () {
+        const el = document.getElementById('current-user-json');
+        if (!el) return null;
+        try { return JSON.parse(el.textContent); } catch (e) { return null; }
+    })();
+    let allProducts = [];
+    // Parse timestamp returned from server.
+    // Strings WITHOUT timezone (e.g. 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DDTHH:MM:SS')
+    // are treated as local time by parsing components manually.
+    function parseTimestamp(ts) {
+        if (!ts) return null;
+        try {
+            // If contains explicit timezone info (Z or +/-HH:MM), let Date parse it
+            if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(ts)) return new Date(ts);
+            // Match YYYY-MM-DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS
+            const m = ts.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+            if (m) {
+                return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+            }
+            return new Date(ts);
+        } catch (e) { return new Date(ts); }
+    }
+    let selectedProductSize = null; // currently selected size in product modal (M/L/XL)
+    let currentProductId = null;
+    let currentSizeStockMap = {}; // { 'M': 10, 'L': 5 }
+    let currentProductTotalStock = 0;
+    let currentProductImages = [];
+    let filters = {
+        category: 'all',
+        type: 'all',
+        brands: [],
+        sizes: [],
+        color: 'all',
+        priceFrom: 0,
+        priceTo: Infinity,
+        search: ''
+    };
+    let userFavorites = new Set(); // Store IDs of favorited products
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Check for URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // Check for brand parameter
+        const brandParam = urlParams.get('brand');
+        if (brandParam) {
+            filters.brands = [brandParam.toLowerCase()];
+            // Check corresponding brand checkbox
+            const brandCheckbox = document.querySelector(`.brand-checkbox[value="${brandParam.toLowerCase()}"]`);
+            if (brandCheckbox) {
+                brandCheckbox.checked = true;
+            }
+        }
+
+        // Check for category parameter
+        const categoryParam = urlParams.get('category');
+        if (categoryParam) {
+            filters.category = categoryParam;
+            // Set category filter dropdown
+            const categorySelect = document.getElementById('categoryFilter');
+            if (categorySelect) {
+                categorySelect.value = categoryParam;
+            }
+        }
+
+        // Check for type parameter
+        const typeParam = urlParams.get('type');
+        if (typeParam) {
+            filters.type = typeParam;
+        }
+
+        loadUserFavorites(); // Load favorites first
+        loadProducts();
+
+        // Open product card modal directly when came from homepage: /catalog?product_id=123
+        const productIdParam = urlParams.get('product_id');
+        if (productIdParam) {
+            const pid = parseInt(productIdParam, 10);
+            if (!isNaN(pid) && pid > 0) {
+                showProductDetail(null, pid);
+            }
+        }
+
+        // Category filter
+        document.getElementById('categoryFilter').addEventListener('change', function (e) {
+            filters.category = e.target.value;
+            applyFilters();
+        });
+
+        // Brand checkboxes
+        document.querySelectorAll('.brand-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                filters.brands = Array.from(document.querySelectorAll('.brand-checkbox:checked')).map(cb => cb.value);
+                applyFilters();
+            });
+        });
+
+        // Size checkboxes
+        document.querySelectorAll('.size-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                filters.sizes = Array.from(document.querySelectorAll('.size-checkbox:checked')).map(cb => cb.value);
+                applyFilters();
+            });
+        });
+
+        // Color filter
+        document.querySelectorAll('#colorFilter button').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('#colorFilter button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                filters.color = this.dataset.color;
+                applyFilters();
+            });
+        });
+
+        // Search input
+        document.getElementById('searchInput').addEventListener('input', debounce(function (e) {
+            filters.search = e.target.value.toLowerCase();
+            applyFilters();
+        }, 300));
+
+        // Quantity controls
+        document.getElementById('decreaseQty').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('productQty').value);
+            if (qty > 1) {
+                document.getElementById('productQty').value = qty - 1;
+            }
+        });
+
+        document.getElementById('increaseQty').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('productQty').value);
+            const stock = parseInt(document.getElementById('productDetailStock').textContent);
+            if (qty < stock) {
+                document.getElementById('productQty').value = qty + 1;
+            }
+        });
+
+        document.getElementById('addToCartBtn').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('productQty').value);
+            const size = selectedProductSize; // may be null
+            const warningEl = document.getElementById('sizeWarningText');
+
+            // Require size selection when size options exist
+            if (Object.keys(currentSizeStockMap || {}).length > 0 && !size) {
+                if (warningEl) warningEl.style.display = 'block';
+                showNotification('Пожалуйста, выберите размер', 'danger');
+                return;
+            }
+
+            if (warningEl) warningEl.style.display = 'none';
+            addToCartWithQty(currentProductId, qty, size);
+        });
+
+        // Note: size buttons are generated dynamically when opening product modal
+    });
+
+    function applyFilters() {
+        filters.priceFrom = document.getElementById('priceFrom').value ? parseInt(document.getElementById('priceFrom').value) : 0;
+        filters.priceTo = document.getElementById('priceTo').value ? parseInt(document.getElementById('priceTo').value) : Infinity;
+        loadProducts();
+    }
+
+    function resetFilters() {
+        // Reset all filter values
+        filters = {
+            category: 'all',
+            type: 'all',
+            brands: [],
+            sizes: [],
+            color: 'all',
+            priceFrom: 0,
+            priceTo: Infinity,
+            search: ''
+        };
+
+        // Reset UI elements
+        document.getElementById('categoryFilter').value = 'all';
+        document.querySelectorAll('.brand-checkbox').forEach(cb => cb.checked = false);
+        document.querySelectorAll('.size-checkbox').forEach(cb => cb.checked = false);
+        document.getElementById('searchInput').value = '';
+        document.getElementById('priceFrom').value = '';
+        document.getElementById('priceTo').value = '';
+
+        // Reset color filter
+        document.querySelectorAll('#colorFilter button').forEach(b => b.classList.remove('active'));
+        document.querySelector('#colorFilter button[data-color="all"]').classList.add('active');
+
+        applyFilters();
+    }
+
+    function loadProducts() {
+        // Build query parameters with filters
+        let params = new URLSearchParams();
+
+        // Don't send category to server - filter on client side instead
+        // Category filter is handled in filterAndDisplayProducts()
+
+        if (filters.brands && filters.brands.length > 0) {
+            filters.brands.forEach(brand => {
+                params.append('brand', brand);
+            });
+        }
+
+        if (filters.search) {
+            params.append('search', filters.search);
+        }
+
+        fetch('/api/products?' + params.toString())
+            .then(response => response.json())
+            .then(products => {
+                allProducts = products;
+                filterAndDisplayProducts();
+            });
+    }
+
+    function loadUserFavorites() {
+        fetch('/api/favorites')
+            .then(response => response.json())
+            .then(favorites => {
+                userFavorites.clear();
+                favorites.forEach(product => {
+                    userFavorites.add(product.id);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading favorites:', error);
+            });
+    }
+
+    // Translate filter category to database category
+    function getCategoryInDatabase(filterCategory) {
+        const categoryMap = {
+            'all': 'all',
+            'men': 'мужское',
+            'women': 'женское',
+            'upperwear': 'верхняя одежда',
+            'accessories': 'аксессуары',
+            'footwear': 'обувь'
+        };
+        return categoryMap[filterCategory] || filterCategory;
+    }
+
+    // Translate filter type to database type
+    function getTypeInDatabase(filterType) {
+        const typeMap = {
+            'all': 'all',
+            'tshirts': 'Футболка',
+            'jeans': 'Джинсы',
+            'sweatshirts': 'Кофта',
+            'jackets': 'Куртка',
+            'shoes': 'Кроссовки'
+        };
+        return typeMap[filterType] || filterType;
+    }
+
+    // Translate filter color to database color
+    function getColorInDatabase(filterColor) {
+        const colorMap = {
+            'all': 'all',
+            'black': 'Черный',
+            'white': 'Белый',
+            'red': 'Красный',
+            'blue': 'Синий',
+            'green': 'Зелёный',
+            'yellow': 'Жёлтый',
+            'grey': 'Серый',
+            'brown': 'Коричневый',
+            'pink': 'Розовый'
+        };
+        return colorMap[filterColor] || filterColor;
+    }
+
+    function filterAndDisplayProducts() {
+        let filteredProducts = allProducts.filter(product => {
+            // Category filter - support multiple categories per product
+            const dbCategory = getCategoryInDatabase(filters.category);
+            let matchesCategory = filters.category === 'all';
+
+            if (!matchesCategory && product.category) {
+                // Split categories by comma and check if any matches
+                const productCategories = product.category.split(',').map(c => c.trim());
+                matchesCategory = productCategories.includes(dbCategory);
+            }
+
+            // Brand filter - multiple selection
+            const matchesBrand = filters.brands.length === 0 ||
+                filters.brands.some(brand =>
+                    (product.brand && product.brand.toLowerCase() === brand.toLowerCase()) ||
+                    product.name.toLowerCase().includes(brand.toLowerCase())
+                );
+
+            // Type filter
+            const dbType = getTypeInDatabase(filters.type);
+            const matchesType = filters.type === 'all' ||
+                (product.type && product.type === dbType);
+
+            // Size filter - multiple selection
+            // Determine if product contains a given size (support server-side `product.sizes` object or legacy `product.size` string)
+            function productHasSize(product, size) {
+                if (!size) return false;
+                const wanted = ('' + size).trim().toUpperCase();
+                // New API: product.sizes is an object { 'M': 10, 'L': 5 }
+                if (product.sizes && typeof product.sizes === 'object') {
+                    return Object.keys(product.sizes).map(s => s.toUpperCase()).includes(wanted);
+                }
+                // Legacy: product.size is a comma-separated string like "M, L" or "M:10, L:5"
+                if (product.size && typeof product.size === 'string') {
+                    const toks = product.size.split(',').map(t => t.trim()).filter(Boolean);
+                    for (let t of toks) {
+                        if (!t) continue;
+                        const parts = t.split(':');
+                        const sz = parts[0].trim().toUpperCase();
+                        if (sz === wanted) return true;
+                    }
+                }
+                return false;
+            }
+
+            const matchesSize = filters.sizes.length === 0 ||
+                filters.sizes.some(size => productHasSize(product, size));
+
+            // Color filter
+            const dbColor = getColorInDatabase(filters.color);
+            const matchesColor = filters.color === 'all' ||
+                (product.color && product.color === dbColor);
+
+            // Search filter
+            const matchesSearch = filters.search === '' ||
+                product.name.toLowerCase().includes(filters.search) ||
+                (product.description && product.description.toLowerCase().includes(filters.search));
+
+            // Price filter
+            const matchesPrice = product.price >= filters.priceFrom && product.price <= filters.priceTo;
+
+            return matchesCategory && matchesBrand && matchesType && matchesSize && matchesColor && matchesSearch && matchesPrice;
+        });
+
+        displayProducts(filteredProducts);
+    }
+
+    function displayProducts(products) {
+        const grid = document.getElementById('productsGrid');
+
+        if (products.length === 0) {
+            grid.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-search"></i> Товары не найдены
+                </div>
+            </div>
+        `;
+            return;
+        }
+
+        grid.innerHTML = '';
+
+        const PLACEHOLDER_IMAGE = "{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}";
+        products.forEach(product => {
+            const productCard = document.createElement('div');
+            productCard.className = 'col-6 col-sm-4 col-lg-3';
+            const isFavorite = userFavorites.has(product.id);
+            const heartButtonClass = isFavorite ? 'btn-danger' : 'btn-outline-danger';
+            const imageSrc = product.image_url || PLACEHOLDER_IMAGE;
+            const images = product.images || [];
+            // Use first image or fallback
+            const displayImage = (images.length > 0 && images[0].url) ? images[0].url : imageSrc;
+
+            productCard.innerHTML = `
+                <div class="card product-card shadow-sm" style="cursor: pointer;" onclick="showProductDetail(event, ${product.id})">
+                    <div class="product-image-container position-relative">
+                        <img src="${displayImage}" alt="${product.name}">
+                        <button class="btn btn-sm position-absolute top-0 end-0 m-2 favorite-btn ${heartButtonClass}" onclick="toggleFavorite(event, ${product.id})" style="z-index: 10;">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        <button class="review-arrow" onclick="openCatalogReviewsModal(event, ${product.id})" title="Показать мои отзывы">
+                            <i class="fas fa-arrow-down"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">${product.name}</h6>
+                        <p class="card-text mb-2">${product.price} ₽</p>
+                        ${(function () {
+                    // render size badges if available
+                    if (product.sizes && Object.keys(product.sizes).length > 0) {
+                        let html = '<div style="margin-bottom:6px;">';
+                        Object.keys(product.sizes).forEach(sz => {
+                            const cnt = product.sizes[sz];
+                            const display = (sz === 'ONE SIZE') ? 'One Size' : sz;
+                            const esc = ('' + sz).replace(/'/g, "\\'");
+                            html += `<button class="btn btn-sm btn-outline-secondary me-1" onclick="addToCartFromCard(event, ${product.id}, '${esc}')">${display}${cnt !== null && cnt !== undefined ? ' (' + cnt + ')' : ''}</button>`;
+                        });
+                        html += '</div>';
+                        return html;
+                    }
+                    // fallback: legacy string in product.size, e.g. "M, L" or "M:10, L:5"
+                    if (product.size && typeof product.size === 'string') {
+                        const tokens = product.size.split(',').map(t => t.trim()).filter(Boolean);
+                        if (tokens.length > 0) {
+                            let html = '<div style="margin-bottom:6px;">';
+                            tokens.forEach(tok => {
+                                const parts = tok.split(':');
+                                const sz = (parts[0] || '').trim().toUpperCase();
+                                if (!sz) return;
+                                const cnt = parts.length > 1 ? parseInt((parts[1] || '').trim()) : null;
+                                const display = (sz === 'ONE SIZE') ? 'One Size' : sz;
+                                const esc = ('' + sz).replace(/'/g, "\\'");
+                                const suffix = Number.isFinite(cnt) ? ` (${cnt})` : '';
+                                html += `<button class="btn btn-sm btn-outline-secondary me-1" onclick="addToCartFromCard(event, ${product.id}, '${esc}')">${display}${suffix}</button>`;
+                            });
+                            html += '</div>';
+                            return html;
+                        }
+                    }
+                    return '';
+                })()
+                }
+                    </div>
+                </div>
+            `;
+            grid.appendChild(productCard);
+        });
+        // After rendering cards, load reviews for these products and fill rating placeholders
+        loadReviewsForCards(products);
+    }
+
+    function loadReviewsForCards(products) {
+        if (!products || !products.length) return;
+        products.forEach(product => {
+            const el = document.querySelector(`.product-reviews[data-product-id="${product.id}"]`);
+            if (!el) return;
+            fetch(`/api/products/${product.id}/reviews`)
+                .then(r => r.json())
+                .then(reviews => {
+                    if (!Array.isArray(reviews) || reviews.length === 0) {
+                        el.innerHTML = '<div class="text-muted">Пока нет отзывов.</div>';
+                        return;
+                    }
+                    // Show up to 3 short excerpts
+                    const parts = reviews.slice(0, 3).map(rv => {
+                        const date = rv.created_at ? parseTimestamp(rv.created_at).toLocaleDateString('ru-RU') : '';
+                        const stars = '★'.repeat(Math.max(0, Math.min(5, Number(rv.rating) || 0)));
+                        const text = (rv.comment || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        const excerpt = text.length > 120 ? text.substring(0, 117) + '...' : text;
+                        return `<div style="border-bottom:1px solid #eee;padding:6px 0;"><div style="font-weight:600">${rv.user_full_name || rv.username || 'Пользователь'} <span class="text-muted" style="font-weight:400">• ${date}</span></div><div style="color:#f6b01e">${stars}</div><div class="text-truncate">${excerpt}</div></div>`;
+                    }).join('');
+                    el.innerHTML = parts;
+                })
+                .catch(err => {
+                    console.error('Failed to load reviews for product', product.id, err);
+                    el.innerHTML = '<div class="text-danger">Ошибка загрузки отзывов</div>';
+                });
+        });
+    }
+
+    // Open reviews modal and scroll to current user's review if present
+    function openCatalogReviewsModal(event, productId) {
+        event.stopPropagation();
+        const modalEl = document.getElementById('catalogReviewsModal');
+        const modalTitle = document.getElementById('catalogReviewsModalTitle');
+        const modalBody = document.getElementById('catalogReviewsModalBody');
+        if (!modalEl || !modalBody) return;
+
+        modalTitle.textContent = 'Отзывы о товаре';
+        modalBody.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div>';
+
+        fetch(`/api/products/${productId}/reviews`)
+            .then(r => r.json())
+            .then(reviews => {
+                if (!Array.isArray(reviews) || reviews.length === 0) {
+                    modalBody.innerHTML = '<div class="p-3 text-muted">Пока нет отзывов.</div>';
+                    const bsModalEmpty = new bootstrap.Modal(modalEl);
+                    bsModalEmpty.show();
+                    return;
+                }
+
+                const html = reviews.map(rv => {
+                    const date = rv.created_at ? parseTimestamp(rv.created_at).toLocaleDateString('ru-RU') : '';
+                    const stars = '★'.repeat(Math.max(0, Math.min(5, Number(rv.rating) || 0)));
+                    const safeComment = (rv.comment || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    // include data-user-id to be able to scroll to the user's review
+                    const uid = rv.user_id ? rv.user_id : '';
+                    const photoHtml = rv.photo_url ? `<div style="margin-top:8px;"><a href="${rv.photo_url}" target="_blank"><img src="${rv.photo_url}" style="max-width:120px;max-height:120px;object-fit:cover;border:1px solid #ddd;border-radius:4px;"/></a></div>` : '';
+                    const canDelete = (CURRENT_USER && (CURRENT_USER.role === 'admin' || CURRENT_USER.role === 'employee'));
+                    const deleteBtn = canDelete ? `<button class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="deleteReview(event, ${rv.id}, ${productId})" title="Удалить отзыв"><i class="fas fa-trash"></i></button>` : '';
+                    return `
+                        <div class="mb-3 product-review-item" data-user-id="${uid}" style="border-bottom:1px solid #eee;padding-bottom:8px;position:relative;">
+                            ${deleteBtn}
+                            <div style="font-weight:600;">${rv.user_full_name || rv.username || 'Пользователь'} <span class="text-muted" style="font-weight:400">• ${date}</span></div>
+                            <div style="color:#f6b01e;">${stars}</div>
+                            <div style="margin-top:6px;">${safeComment}</div>
+                            ${photoHtml}
+                        </div>`;
+                }).join('');
+
+                modalBody.innerHTML = html;
+
+                const bsModal = new bootstrap.Modal(modalEl);
+                bsModal.show();
+
+                // After modal shown, try to scroll to current user's review
+                setTimeout(() => {
+                    try {
+                        if (!CURRENT_USER || !CURRENT_USER.id) return;
+                        const selector = `.product-review-item[data-user-id="${CURRENT_USER.id}"]`;
+                        const myEl = modalBody.querySelector(selector);
+                        if (myEl) {
+                            myEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            // highlight briefly
+                            myEl.style.background = 'rgba(13,110,253,0.06)';
+                            setTimeout(() => myEl.style.background = '', 2000);
+                        }
+                    } catch (e) { /* ignore */ }
+                }, 250);
+            })
+            .catch(err => {
+                console.error('Error loading reviews for modal:', err);
+                modalBody.innerHTML = '<div class="p-3 text-danger">Не удалось загрузить отзывы.</div>';
+                const bsModalErr = new bootstrap.Modal(modalEl);
+                bsModalErr.show();
+            });
+    }
+
+    function refreshReviewsInModal(productId) {
+        const modalBody = document.getElementById('catalogReviewsModalBody');
+        if (!modalBody) return;
+
+        modalBody.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div>';
+
+        fetch(`/api/products/${productId}/reviews`)
+            .then(r => r.json())
+            .then(reviews => {
+                if (!Array.isArray(reviews) || reviews.length === 0) {
+                    modalBody.innerHTML = '<div class="p-3 text-muted">Пока нет отзывов.</div>';
+                    return;
+                }
+
+                const html = reviews.map(rv => {
+                    const date = rv.created_at ? parseTimestamp(rv.created_at).toLocaleDateString('ru-RU') : '';
+                    const stars = '★'.repeat(Math.max(0, Math.min(5, Number(rv.rating) || 0)));
+                    const safeComment = (rv.comment || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const uid = rv.user_id ? rv.user_id : '';
+                    const photoHtml = rv.photo_url ? `<div style="margin-top:8px;"><a href="${rv.photo_url}" target="_blank"><img src="${rv.photo_url}" style="max-width:120px;max-height:120px;object-fit:cover;border:1px solid #ddd;border-radius:4px;"/></a></div>` : '';
+                    const canDelete = (CURRENT_USER && (CURRENT_USER.role === 'admin' || CURRENT_USER.role === 'employee'));
+                    const deleteBtn = canDelete ? `<button class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="deleteReview(event, ${rv.id}, ${productId})" title="Удалить отзыв"><i class="fas fa-trash"></i></button>` : '';
+                    return `
+                        <div class="mb-3 product-review-item" data-user-id="${uid}" style="border-bottom:1px solid #eee;padding-bottom:8px;position:relative;">
+                            ${deleteBtn}
+                            <div style="font-weight:600;">${rv.user_full_name || rv.username || 'Пользователь'} <span class="text-muted" style="font-weight:400">• ${date}</span></div>
+                            <div style="color:#f6b01e;">${stars}</div>
+                            <div style="margin-top:6px;">${safeComment}</div>
+                            ${photoHtml}
+                        </div>`;
+                }).join('');
+
+                modalBody.innerHTML = html;
+            })
+            .catch(err => {
+                console.error('Error refreshing reviews:', err);
+                modalBody.innerHTML = '<div class="p-3 text-danger">Ошибка при загрузке отзывов.</div>';
+            });
+    }
+
+    function deleteReview(evt, reviewId, productId) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        if (!confirm('Удалить этот отзыв?')) return;
+        fetch(`/api/admin/reviews/${reviewId}`, { method: 'DELETE', credentials: 'same-origin' })
+            .then(r => {
+                if (!r.ok) return r.json().then(j => Promise.reject(j));
+                return r.json();
+            })
+            .then(() => {
+                // Simply refresh the content without closing/reopening modal
+                refreshReviewsInModal(productId);
+            })
+            .catch(err => {
+                console.error('Failed to delete review', err);
+                alert((err && err.error) ? err.error : 'Не удалось удалить отзыв');
+            });
+    }
+
+    function showReviewsModal(productId) {
+        // Create or select modal elements
+        const modalEl = document.getElementById('catalogReviewsModal');
+        const modalTitle = document.getElementById('catalogReviewsModalTitle');
+        const modalBody = document.getElementById('catalogReviewsModalBody');
+        if (!modalEl || !modalBody) return;
+
+        modalTitle.textContent = 'Отзывы о товаре';
+        modalBody.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div>';
+
+        fetch(`/api/products/${productId}/reviews`)
+            .then(r => r.json())
+            .then(reviews => {
+                if (!Array.isArray(reviews) || reviews.length === 0) {
+                    modalBody.innerHTML = '<div class="p-3 text-muted">Пока нет отзывов.</div>';
+                    return;
+                }
+
+                const html = reviews.map(rv => {
+                    const date = rv.created_at ? parseTimestamp(rv.created_at).toLocaleDateString('ru-RU') : '';
+                    const stars = '★'.repeat(Math.max(0, Math.min(5, Number(rv.rating) || 0)));
+                    return `
+                        <div class="mb-3" style="border-bottom:1px solid #eee;padding-bottom:8px;">
+                            <div style="font-weight:600;">${rv.user_full_name || rv.username || 'Пользователь'} <span class="text-muted" style="font-weight:400">• ${date}</span></div>
+                            <div style="color:#f6b01e;">${stars}</div>
+                            <div style="margin-top:6px;">${rv.comment || ''}</div>
+                        </div>`;
+                }).join('');
+
+                modalBody.innerHTML = html;
+            })
+            .catch(err => {
+                console.error('Error loading reviews for modal:', err);
+                modalBody.innerHTML = '<div class="p-3 text-danger">Не удалось загрузить отзывы.</div>';
+            });
+
+        const bsModal = new bootstrap.Modal(modalEl);
+        bsModal.show();
+    }
+
+    function addToCartFromCatalog(event, productId) {
+        event.stopPropagation();
+        const scrollPos = window.pageYOffset || document.documentElement.scrollTop;
+        // Block scroll during operation
+        document.body.style.overflow = 'hidden';
+
+        // If product has sizes, force opening modal to choose size
+        fetch(`/api/products/${productId}`)
+            .then(r => r.json())
+            .then(product => {
+                const hasSizes = (product && product.sizes && typeof product.sizes === 'object' && Object.keys(product.sizes).length > 0)
+                    || (product && product.size && String(product.size).trim().length > 0);
+                if (hasSizes) {
+                    showProductDetail(event, productId);
+                } else {
+                    addToCartWithQty(productId, 1);
+                }
+            })
+            .catch(() => {
+                // fallback to opening modal (safer for size selection)
+                showProductDetail(event, productId);
+            });
+        // Restore scroll position and unblock scroll
+        window.scrollTo(0, scrollPos);
+        setTimeout(() => {
+            window.scrollTo(0, scrollPos);
+            document.body.style.overflow = '';
+        }, 100);
+    }
+
+    function addToCartFromCard(event, productId, size) {
+        event.stopPropagation();
+        const scrollPos = window.pageYOffset || document.documentElement.scrollTop;
+        // Block scroll during operation
+        document.body.style.overflow = 'hidden';
+        addToCartWithQty(productId, 1, size);
+        // Restore scroll position and unblock scroll
+        window.scrollTo(0, scrollPos);
+        setTimeout(() => {
+            window.scrollTo(0, scrollPos);
+            document.body.style.overflow = '';
+        }, 100);
+    }
+
+    function goToProductPage(productId) {
+        window.location.href = `/product/${productId}`;
+    }
+
+    function loadModalCarousel(product) {
+        const carouselInner = document.getElementById('modalCarouselInner');
+        if (!carouselInner) return;
+
+        const images = (product.images && Array.isArray(product.images) && product.images.length > 0)
+            ? product.images
+            : (product.image_url ? [{ url: product.image_url }] : [{ url: PLACEHOLDER_IMAGE }]);
+
+        carouselInner.innerHTML = '';
+
+        images.forEach((img, index) => {
+            const item = document.createElement('div');
+            item.className = 'carousel-item' + (index === 0 ? ' active' : '');
+            item.innerHTML = `
+                <div class="position-relative rounded catalog-modal-image-frame catalog-zoom-container">
+                    <img src="${img.url}" class="catalog-zoom-img" alt="Фото ${index + 1}">
+                    <div class="catalog-zoom-lens"></div>
+                </div>
+            `;
+            carouselInner.appendChild(item);
+        });
+
+        // Show/hide carousel controls
+        const prevBtn = document.getElementById('modalCarouselPrev');
+        const nextBtn = document.getElementById('modalCarouselNext');
+        if (images.length > 1) {
+            if (prevBtn) prevBtn.style.display = 'block';
+            if (nextBtn) nextBtn.style.display = 'block';
+        } else {
+            if (prevBtn) prevBtn.style.display = 'none';
+            if (nextBtn) nextBtn.style.display = 'none';
+        }
+
+        initializeCatalogImageZoom();
+    }
+
+    function initializeCatalogImageZoom() {
+        const containers = document.querySelectorAll('#modalCarouselInner .catalog-zoom-container');
+        containers.forEach(container => {
+            if (container.dataset.zoomBound === '1') return;
+
+            const img = container.querySelector('.catalog-zoom-img');
+            const lens = container.querySelector('.catalog-zoom-lens');
+            if (!img || !lens) return;
+
+            const lensSize = 110;
+
+            const onMove = (e) => {
+                const rect = container.getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+
+                x = Math.max(0, Math.min(x, rect.width));
+                y = Math.max(0, Math.min(y, rect.height));
+
+                container.classList.add('zoom-active');
+                img.style.transformOrigin = `${(x / rect.width) * 100}% ${(y / rect.height) * 100}%`;
+
+                const lensX = Math.max(0, Math.min(x - lensSize / 2, rect.width - lensSize));
+                const lensY = Math.max(0, Math.min(y - lensSize / 2, rect.height - lensSize));
+                lens.style.left = `${lensX}px`;
+                lens.style.top = `${lensY}px`;
+            };
+
+            const onLeave = () => {
+                container.classList.remove('zoom-active');
+                img.style.transformOrigin = 'center center';
+            };
+
+            container.addEventListener('mouseenter', onMove);
+            container.addEventListener('mousemove', onMove);
+            container.addEventListener('mouseleave', onLeave);
+
+            container.dataset.zoomBound = '1';
+        });
+    }
+
+    function showProductDetail(event, productId) {
+        if (event && typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+        }
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                currentProductId = product.id;
+                currentProductImages = Array.isArray(product.images) ? product.images : (product.images ? [product.images] : []);
+                document.getElementById('productDetailTitle').textContent = product.name;
+                document.getElementById('productDetailName').textContent = product.name;
+                document.getElementById('productDetailPrice').textContent = product.price + ' ₽';
+                document.getElementById('productDetailDescription').textContent = product.description || 'Описание товара';
+                document.getElementById('productDetailStock').textContent = product.stock;
+                document.getElementById('productQty').value = '1';
+
+                // Load carousel with product images
+                loadModalCarousel(product);
+
+                // Set product details (color, category, type, size)
+                document.getElementById('productDetailColor').textContent = product.color || 'Не указан';
+                const categoryElement = document.querySelectorAll('#productDetailCategory');
+                if (categoryElement.length > 1) {
+                    // Set the one inside the details box (not the header)
+                    categoryElement[1].textContent = product.category || 'Не указана';
+                } else if (categoryElement.length === 1) {
+                    categoryElement[0].textContent = product.category || 'Не указана';
+                }
+                document.getElementById('productDetailType').textContent = product.type || 'Не указан';
+                document.getElementById('productDetailSize').textContent = product.size || (product.sizes && typeof product.sizes === 'object' ? Object.keys(product.sizes).join(', ') : '') || 'Не указан';
+
+                // Prepare size stock map.
+                // Prefer API `product.sizes` object (real per-size stock), fallback to legacy `product.size` string.
+                currentSizeStockMap = {};
+                currentProductTotalStock = product.stock || 0;
+
+                if (product.sizes && typeof product.sizes === 'object' && Object.keys(product.sizes).length > 0) {
+                    Object.entries(product.sizes).forEach(([k, v]) => {
+                        const sz = String(k || '').trim().toUpperCase();
+                        if (!sz) return;
+                        if (v === null || v === undefined) {
+                            currentSizeStockMap[sz] = null;
+                        } else {
+                            const cnt = parseInt(v, 10);
+                            currentSizeStockMap[sz] = Number.isFinite(cnt) ? cnt : 0;
+                        }
+                    });
+
+                    const knownCounts = Object.values(currentSizeStockMap)
+                        .filter(v => typeof v === 'number' && Number.isFinite(v));
+                    if (knownCounts.length > 0) {
+                        currentProductTotalStock = knownCounts.reduce((a, b) => a + b, 0);
+                    }
+                } else if (product.size) {
+                    // Legacy formats:
+                    // 1) simple list: "M, L, XL" -> sizes with unknown per-size counts
+                    // 2) mapped counts: "M:10, L:5, XL:0" -> explicit per-size stock
+                    const raw = product.size.split(',').map(s => s.trim()).filter(Boolean);
+                    raw.forEach(item => {
+                        if (item.includes(':')) {
+                            const parts = item.split(':');
+                            const sz = parts[0].trim().toUpperCase();
+                            const cnt = parseInt(parts[1].trim(), 10);
+                            currentSizeStockMap[sz] = Number.isFinite(cnt) ? cnt : 0;
+                        } else {
+                            const sz = item.toUpperCase();
+                            // mark as available with unknown count by setting to null
+                            if (!(sz in currentSizeStockMap)) currentSizeStockMap[sz] = null;
+                        }
+                    });
+                }
+
+                // Keep displayed stock in sync with computed availability
+                document.getElementById('productDetailStock').textContent = currentProductTotalStock;
+
+                // Generate size buttons dynamically based on parsed sizes
+                const sizeSelector = document.getElementById('sizeSelector');
+                if (!sizeSelector) return;
+                const sizes = Object.keys(currentSizeStockMap || {});
+                if (!sizes.length) {
+                    sizeSelector.innerHTML = '';
+                    sizeSelector.style.display = 'none';
+                } else {
+                    sizeSelector.style.display = '';
+                    sizeSelector.innerHTML = sizes.map(s => {
+                        const cnt = currentSizeStockMap[s];
+                        // display label formatting
+                        const displayLabel = (s === 'ONE SIZE') ? 'One Size' : s;
+                        const isDisabled = (cnt === 0) ? 'disabled' : '';
+                        const disabledClass = isDisabled ? ' disabled' : '';
+                        if (cnt === undefined) {
+                            return `<button type="button" class="size-option-btn${disabledClass}" data-size="${s}" ${isDisabled}>${displayLabel}</button>`;
+                        } else if (cnt === 0) {
+                            return `<button type="button" class="size-option-btn${disabledClass}" data-size="${s}" ${isDisabled}>${displayLabel} <span class="ms-2" style="font-size: 12px;">(0)</span></button>`;
+                        } else if (cnt === null) {
+                            return `<button type="button" class="size-option-btn${disabledClass}" data-size="${s}" ${isDisabled}>${displayLabel}</button>`;
+                        } else {
+                            return `<button type="button" class="size-option-btn${disabledClass}" data-size="${s}" ${isDisabled}>${displayLabel} <span class="ms-2" style="font-size: 12px;">(${cnt})</span></button>`;
+                        }
+                    }).join('');
+
+                    // Attach listeners to newly created buttons
+                    sizeSelector.querySelectorAll('.size-option-btn').forEach(btn => {
+                        btn.addEventListener('click', function (e) {
+                            e.stopPropagation();
+                            const s = this.dataset.size;
+                            setSelectedSize(s);
+                        });
+                    });
+                }
+
+                // Preselect size if available (prefer M, then L, then XL)
+                let preselect = null;
+                ['M', 'L', 'XL'].some(s => {
+                    if (currentSizeStockMap.hasOwnProperty(s)) { preselect = s; return true; }
+                    return false;
+                });
+                setSelectedSize(preselect);
+
+                const modal = new bootstrap.Modal(document.getElementById('productDetailModal'));
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при загрузке товара');
+            });
+    }
+
+    function openProductImagesModal(event) {
+        event.stopPropagation();
+        const modalEl = document.getElementById('productImagesModal');
+        const inner = document.getElementById('productImagesCarouselInner');
+        if (!modalEl || !inner) return;
+        inner.innerHTML = '';
+        if (!currentProductImages || currentProductImages.length === 0) {
+            inner.innerHTML = `<div class="carousel-item active"><div class="p-4 text-center">Нет дополнительных фото</div></div>`;
+        } else {
+            currentProductImages.forEach((img, idx) => {
+                const url = (typeof img === 'string') ? img : (img.url || img.path || '');
+                const active = idx === 0 ? 'active' : '';
+                inner.insertAdjacentHTML('beforeend', `
+                    <div class="carousel-item ${active}">
+                        <img src="${url}" class="d-block w-100 object-fit-contain" style="max-height:70vh;" alt="Фото ${idx + 1}">
+                    </div>
+                `);
+            });
+        }
+        const bs = new bootstrap.Modal(modalEl);
+        bs.show();
+    }
+
+    function addToCartWithQty(productId, quantity, size) {
+        const body = { product_id: productId, quantity };
+        if (size) body.size = size;
+
+        // Validate availability for selected size if explicit counts exist
+        if (size && currentSizeStockMap) {
+            const cnt = currentSizeStockMap[size];
+            // Only validate if we have explicit count for this size
+            if (cnt !== undefined && cnt !== null) {
+                if (quantity > cnt) {
+                    showNotification(`Недостаточно товара выбранного размера (${size}). Доступно: ${cnt}`, 'danger');
+                    return;
+                }
+                if (cnt === 0) {
+                    showNotification(`Выбранный размер (${size}) закончился`, 'danger');
+                    return;
+                }
+            }
+            // If cnt is null, it means size has no explicit tracking - server will check general stock
+        }
+
+        fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Товар добавлен в корзину!', 'success');
+                    // Delay modal close to prevent DOM reordering
+                    setTimeout(() => {
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('productDetailModal'));
+                        if (modal) modal.hide();
+                    }, 500);
+                } else {
+                    showNotification(data.error || 'Ошибка при добавлении в корзину', 'danger');
+                }
+            })
+            .catch(() => showNotification('Ошибка при добавлении в корзину', 'danger'));
+    }
+
+    // Set selected size and update available stock display
+    function setSelectedSize(size) {
+        selectedProductSize = size || null;
+        document.querySelectorAll('.size-option-btn').forEach(btn => {
+            const s = btn.dataset.size.toUpperCase();
+            if (selectedProductSize && s === selectedProductSize) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        // Update displayed available stock based on selected size
+        const stockEl = document.getElementById('productDetailStock');
+        if (!stockEl) return;
+
+        if (selectedProductSize) {
+            const cnt = currentSizeStockMap.hasOwnProperty(selectedProductSize) ? currentSizeStockMap[selectedProductSize] : null;
+            if (cnt === null || cnt === undefined) {
+                // unknown per-size count -> fall back to total stock
+                stockEl.textContent = currentProductTotalStock;
+            } else {
+                stockEl.textContent = cnt;
+            }
+        } else {
+            stockEl.textContent = currentProductTotalStock;
+        }
+
+        // Ensure current quantity doesn't exceed available
+        const qtyEl = document.getElementById('productQty');
+        if (qtyEl) {
+            const qty = parseInt(qtyEl.value) || 1;
+            const available = parseInt(document.getElementById('productDetailStock').textContent) || 0;
+            if (qty > available) qtyEl.value = Math.max(1, available);
+        }
+    }
+
+
+
+    function toggleFavorite(event, productId) {
+        event.stopPropagation();
+        const isFav = userFavorites.has(productId);
+        const method = isFav ? 'DELETE' : 'POST';
+        const favoriteButton = event.currentTarget;
+
+        fetch('/api/favorites', {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (isFav) {
+                        userFavorites.delete(productId);
+                        showNotification('Товар удален из избранного', 'info');
+                        // Update button appearance without reloading
+                        favoriteButton.classList.remove('btn-danger');
+                        favoriteButton.classList.add('btn-outline-danger');
+                    } else {
+                        userFavorites.add(productId);
+                        showNotification('Товар добавлен в избранное!', 'success');
+                        // Update button appearance without reloading
+                        favoriteButton.classList.remove('btn-outline-danger');
+                        favoriteButton.classList.add('btn-danger');
+                    }
+                } else {
+                    showNotification('Ошибка при изменении избранного', 'danger');
+                }
+            })
+            .catch(() => showNotification('Ошибка при изменении избранного', 'danger'));
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+    }
+
+    function showNotification(message, type = 'info') {
+        const notificationHTML = `
+            <div class="toast-notification toast-${type}">
+                <div class="toast-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            </div>
+        `;
+        const el = document.createElement('div');
+        el.innerHTML = notificationHTML;
+        const toast = el.firstElementChild;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 10);
+        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+</script>
+{% endblock %}

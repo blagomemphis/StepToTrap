@@ -1,0 +1,858 @@
+{% extends "base.html" %}
+
+{% block title %}Товар - Step To Trap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail-image {
+        height: 500px;
+        background: #f8f9fa;
+        overflow: hidden;
+        border-radius: 8px;
+        position: relative;
+        cursor: zoom-in;
+    }
+
+    .product-detail-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.08s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+    }
+
+    .product-detail-image.zoom-active img {
+        transform: scale(2.2);
+    }
+
+    .zoom-lens {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 2px solid rgba(13, 110, 253, 0.85);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+        display: none;
+        z-index: 5;
+    }
+
+    .product-detail-image.zoom-active .zoom-lens {
+        display: block;
+    }
+
+    .product-details {
+        padding: 20px 0;
+    }
+
+    .product-price {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0d6efd;
+        margin: 20px 0;
+    }
+
+    .product-stock {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .quantity-control input {
+        width: 80px;
+        text-align: center;
+    }
+
+    .btn-add-cart {
+        padding: 12px 30px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .btn-favorite {
+        padding: 12px 20px;
+        font-size: 16px;
+    }
+
+    .product-description {
+        margin: 30px 0;
+        line-height: 1.8;
+        color: #555;
+    }
+
+    .breadcrumb-custom {
+        margin-bottom: 30px;
+    }
+
+    .back-button {
+        margin-bottom: 20px;
+    }
+
+    /* Size selection styles */
+    .size-selection {
+        margin: 20px 0;
+    }
+
+    .size-selection-label {
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .size-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .size-option {
+        width: 50px;
+        height: 50px;
+        border: 2px solid #ddd;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: white;
+    }
+
+    .size-option:hover {
+        border-color: #0d6efd;
+        background: #f0f7ff;
+    }
+
+    .size-option.selected {
+        border-color: #0d6efd;
+        background: #0d6efd;
+        color: white;
+    }
+
+    .size-option.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        text-decoration: line-through;
+    }
+
+    .size-warning {
+        color: #dc3545;
+        font-size: 14px;
+        margin-top: 8px;
+        display: none;
+    }
+
+    .size-warning.show {
+        display: block;
+    }
+
+    /* Thumbnail gallery styles */
+    .product-thumbnails {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .product-thumbnail {
+        width: 80px;
+        height: 80px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .product-thumbnail:hover {
+        border-color: #0d6efd;
+        transform: scale(1.05);
+    }
+
+    .product-thumbnail.active {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
+    }
+
+    .product-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Image modal styles */
+    .image-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .image-modal.show {
+        display: flex;
+    }
+
+    .image-modal img {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+    }
+
+    .image-modal-close {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: white;
+        font-size: 40px;
+        cursor: pointer;
+        z-index: 10001;
+    }
+
+    .image-modal-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        color: white;
+        font-size: 40px;
+        cursor: pointer;
+        padding: 20px;
+        user-select: none;
+    }
+
+    .image-modal-nav.prev {
+        left: 20px;
+    }
+
+    .image-modal-nav.next {
+        right: 20px;
+    }
+
+    /* Carousel controls styling */
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 50px;
+        opacity: 1;
+        z-index: 10;
+    }
+
+    .carousel-control-prev:hover,
+    .carousel-control-next:hover {
+        opacity: 1;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(0, 0, 0, 0.7);
+        border-radius: 50%;
+        padding: 8px;
+    }
+
+    .carousel-control-prev:hover .carousel-control-prev-icon,
+    .carousel-control-next:hover .carousel-control-next-icon {
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+
+    #productCarousel {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #productCarousel .carousel-item {
+        transition: transform 0.6s ease-in-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Back button -->
+    <div class="back-button">
+        <a href="/catalog" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Вернуться в каталог
+        </a>
+    </div>
+
+    <!-- Product details -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <!-- Image Carousel -->
+            <div id="productCarousel" class="carousel slide" data-bs-ride="false">
+                <div class="carousel-inner" id="carouselInner">
+                    <div class="carousel-item active">
+                        <div class="product-detail-image">
+                            <img src="{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}"
+                                alt="Товар" style="cursor: pointer; width: 100%; height: 100%; object-fit: cover;"
+                                onclick="openImageModal()">
+                        </div>
+                    </div>
+                </div>
+                <!-- Carousel controls -->
+                <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel"
+                    data-bs-slide="prev" id="carouselPrev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Предыдущее</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#productCarousel"
+                    data-bs-slide="next" id="carouselNext">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Следующее</span>
+                </button>
+            </div>
+            <!-- Thumbnail gallery for additional photos -->
+            <div class="product-thumbnails mt-3" id="productThumbnails" style="display: none;">
+                <!-- Thumbnails will be loaded here by JavaScript -->
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="product-details">
+                <h1 id="productName">Загрузка...</h1>
+                <p class="text-muted" id="productCategory">Категория</p>
+
+                <div class="product-price" id="productPrice">0 ₽</div>
+
+                <p class="product-stock">
+                    <i class="fas fa-check-circle text-success"></i>
+                    В наличии: <span id="productStock">0</span> шт.
+                </p>
+
+                <div id="productDescription" class="product-description">
+                    Загрузка описания...
+                </div>
+
+                <!-- Size selection -->
+                <div class="size-selection" id="sizeSelectionBlock" style="display: none;">
+                    <span class="size-selection-label">Выберите размер:</span>
+                    <div class="size-options" id="sizeOptions">
+                        <!-- Size options will be added dynamically -->
+                    </div>
+                    <div class="size-warning" id="sizeWarning">
+                        <i class="fas fa-exclamation-circle"></i> Пожалуйста, выберите размер
+                    </div>
+                </div>
+
+                <div class="quantity-control">
+                    <label for="productQuantity" class="form-label mb-0">Количество:</label>
+                    <button class="btn btn-outline-secondary" id="decreaseQty">−</button>
+                    <input type="number" id="productQuantity" class="form-control" value="1" min="1" readonly>
+                    <button class="btn btn-outline-secondary" id="increaseQty">+</button>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary btn-add-cart flex-grow-1" id="addToCartBtn">
+                        <i class="fas fa-shopping-cart"></i> Добавить в корзину
+                    </button>
+                    <button class="btn btn-outline-danger btn-favorite" id="favoriteBtn">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row g-3 text-center">
+                    <div class="col-4">
+                        <i class="fas fa-shipping-fast" style="font-size: 24px; color: #0d6efd;"></i>
+                        <p class="mt-2 small">Быстрая доставка</p>
+                    </div>
+                    <div class="col-4">
+                        <i class="fas fa-undo" style="font-size: 24px; color: #0d6efd;"></i>
+                        <p class="mt-2 small">30 дней возврата</p>
+                    </div>
+                    <div class="col-4">
+                        <i class="fas fa-shield-alt" style="font-size: 24px; color: #0d6efd;"></i>
+                        <p class="mt-2 small">Защита покупателя</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="image-modal" id="imageModal" onclick="closeImageModal(event)">
+    <span class="image-modal-close" onclick="closeImageModal(event)">&times;</span>
+    <span class="image-modal-nav prev" onclick="prevImage(event)">&#10094;</span>
+    <img id="modalImage" src="" alt="Фото товара">
+    <span class="image-modal-nav next" onclick="nextImage(event)">&#10095;</span>
+</div>
+
+<script>
+    let productId = {{ product_id|default (0) | tojson }};
+    let currentProduct = null;
+    let userFavorites = new Set();
+    let selectedSize = null;
+    let availableSizes = [];
+    let productImages = [];
+    let currentImageIndex = 0;
+
+    function parseTimestamp(ts) {
+        if (!ts) return null;
+        try {
+            if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(ts)) return new Date(ts);
+            const m = ts.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+            if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+            return new Date(ts);
+        } catch (e) { return new Date(ts); }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadUserFavorites();
+        loadProduct();
+        initializeImageZoom();
+
+        // Quantity controls
+        document.getElementById('decreaseQty').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('productQuantity').value);
+            if (qty > 1) {
+                document.getElementById('productQuantity').value = qty - 1;
+            }
+        });
+
+        document.getElementById('increaseQty').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('productQuantity').value);
+            const stock = parseInt(document.getElementById('productStock').textContent);
+            if (qty < stock) {
+                document.getElementById('productQuantity').value = qty + 1;
+            }
+        });
+
+        // Add to cart
+        document.getElementById('addToCartBtn').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('productQuantity').value);
+            addToCart(qty);
+        });
+
+        // Favorite button
+        document.getElementById('favoriteBtn').addEventListener('click', function () {
+            toggleFavorite();
+        });
+
+        // Carousel slide event listener for syncing thumbnails
+        const carousel = document.getElementById('productCarousel');
+        if (carousel) {
+            carousel.addEventListener('slid.bs.carousel', function (event) {
+                currentImageIndex = event.to;
+                // Update active thumbnail
+                document.querySelectorAll('.product-thumbnail').forEach((thumb, i) => {
+                    if (i === currentImageIndex) {
+                        thumb.classList.add('active');
+                    } else {
+                        thumb.classList.remove('active');
+                    }
+                });
+            });
+        }
+    });
+
+    function loadProduct() {
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                currentProduct = product;
+                document.getElementById('productName').textContent = product.name;
+                document.getElementById('productCategory').textContent = product.category || 'Товар';
+                document.getElementById('productPrice').textContent = product.price + ' ₽';
+                document.getElementById('productStock').textContent = product.stock || 0;
+                document.getElementById('productDescription').textContent = product.description || 'Описание товара отсутствует';
+                document.getElementById('productQuantity').max = product.stock || 1;
+
+                // Load product images
+                if (product.images && Array.isArray(product.images) && product.images.length > 0) {
+                    productImages = product.images;
+                    loadCarouselImages();
+                    // Display thumbnails if more than one image
+                    if (productImages.length > 1) {
+                        displayThumbnails();
+                    }
+                } else if (product.image_url) {
+                    productImages = [{ url: product.image_url }];
+                    loadCarouselImages();
+                }
+
+                // Display size options if available
+                if (product.size && product.size.trim() !== '') {
+                    displaySizeOptions(product.size);
+                }
+
+                updateFavoriteBtnState();
+                // Load reviews for this product
+                loadProductReviews(product.id);
+            })
+            .catch(error => {
+                console.error('Error loading product:', error);
+                document.getElementById('productName').textContent = 'Товар не найден';
+            });
+    }
+
+    function loadProductReviews(pid) {
+        const summaryEl = document.getElementById('productRatingSummary');
+        const listEl = document.getElementById('productReviewsList');
+        if (summaryEl) summaryEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Загрузка отзывов...';
+        if (listEl) listEl.innerHTML = '';
+
+        fetch(`/api/products/${pid}/reviews`)
+            .then(r => r.json())
+            .then(reviews => {
+                if (!Array.isArray(reviews) || reviews.length === 0) {
+                    if (summaryEl) summaryEl.innerHTML = '<small class="text-muted">Пока нет отзывов</small>';
+                    return;
+                }
+
+                // Calculate average rating
+                const avg = reviews.reduce((s, rv) => s + (Number(rv.rating) || 0), 0) / reviews.length;
+                const avgRounded = (Math.round(avg * 10) / 10).toFixed(1);
+                if (summaryEl) {
+                    summaryEl.innerHTML = `<strong>${avgRounded}</strong> / 5 — (${reviews.length} отзывов)`;
+                }
+
+                // Render list
+                const parts = reviews.map(rv => {
+                    const date = rv.created_at ? parseTimestamp(rv.created_at).toLocaleDateString('ru-RU') : '';
+                    const stars = '★'.repeat(Math.max(0, Math.min(5, Number(rv.rating) || 0)));
+                    const photoHtml = rv.photo_url ? `<div style="margin-top:8px;"><a href="${rv.photo_url}" target="_blank"><img src="${rv.photo_url}" style="max-width:120px;max-height:120px;object-fit:cover;border:1px solid #ddd;border-radius:4px;"/></a></div>` : '';
+                    return `
+                        <div class="mb-3" style="border-bottom:1px solid #eee;padding-bottom:8px;">
+                            <div style="font-weight:600;">${rv.user_full_name || rv.username || 'Пользователь'} <span class="text-muted" style="font-weight:400">• ${date}</span></div>
+                            <div style="color:#f6b01e;">${stars}</div>
+                            <div style="margin-top:6px;">${rv.comment || ''}</div>
+                            ${photoHtml}
+                        </div>`;
+                });
+
+                if (listEl) listEl.innerHTML = parts.join('\n');
+            })
+            .catch(err => {
+                if (summaryEl) summaryEl.innerHTML = '<small class="text-muted">Не удалось загрузить отзывы</small>';
+                console.error('Error loading reviews:', err);
+            });
+    }
+
+    function displaySizeOptions(sizeString) {
+        // Parse sizes from string like "M, L, XL" or "42, 43, 44"
+        availableSizes = sizeString.split(',').map(s => s.trim()).filter(s => s !== '');
+
+        if (availableSizes.length === 0) return;
+
+        const sizeBlock = document.getElementById('sizeSelectionBlock');
+        const sizeOptionsContainer = document.getElementById('sizeOptions');
+
+        sizeBlock.style.display = 'block';
+        sizeOptionsContainer.innerHTML = '';
+
+        availableSizes.forEach(size => {
+            const sizeOption = document.createElement('div');
+            sizeOption.className = 'size-option';
+            sizeOption.textContent = size;
+            sizeOption.dataset.size = size;
+
+            sizeOption.addEventListener('click', function () {
+                selectSize(size, this);
+            });
+
+            sizeOptionsContainer.appendChild(sizeOption);
+        });
+    }
+
+    function selectSize(size, element) {
+        // Remove selection from all options
+        document.querySelectorAll('.size-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+
+        // Add selection to clicked option
+        element.classList.add('selected');
+        selectedSize = size;
+
+        // Hide warning
+        document.getElementById('sizeWarning').classList.remove('show');
+    }
+
+    function loadUserFavorites() {
+        fetch('/api/favorites')
+            .then(response => response.json())
+            .then(favorites => {
+                userFavorites.clear();
+                favorites.forEach(product => {
+                    userFavorites.add(product.id);
+                });
+                updateFavoriteBtnState();
+            })
+            .catch(error => {
+                console.error('Error loading favorites:', error);
+            });
+    }
+
+    function updateFavoriteBtnState() {
+        const btn = document.getElementById('favoriteBtn');
+        if (userFavorites.has(productId)) {
+            btn.classList.remove('btn-outline-danger');
+            btn.classList.add('btn-danger');
+        } else {
+            btn.classList.remove('btn-danger');
+            btn.classList.add('btn-outline-danger');
+        }
+    }
+
+    function toggleFavorite() {
+        const isFav = userFavorites.has(productId);
+        const method = isFav ? 'DELETE' : 'POST';
+
+        fetch('/api/favorites', {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (isFav) {
+                        userFavorites.delete(productId);
+                        showNotification('Товар удален из избранного', 'info');
+                    } else {
+                        userFavorites.add(productId);
+                        showNotification('Товар добавлен в избранное!', 'success');
+                    }
+                    updateFavoriteBtnState();
+                }
+            });
+    }
+
+    function addToCart(quantity) {
+        // Check if size selection is required and not selected
+        if (availableSizes.length > 0 && !selectedSize) {
+            document.getElementById('sizeWarning').classList.add('show');
+            showNotification('Пожалуйста, выберите размер', 'danger');
+            return;
+        }
+
+        fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: quantity,
+                size: selectedSize
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const sizeText = selectedSize ? ` (размер: ${selectedSize})` : '';
+                    showNotification('Товар добавлен в корзину!' + sizeText, 'success');
+                    document.getElementById('productQuantity').value = '1';
+                } else {
+                    showNotification(data.error || 'Ошибка при добавлении в корзину', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Ошибка при добавлении в корзину', 'danger');
+            });
+    }
+
+    function showNotification(message, type = 'info') {
+        const notificationHTML = `
+            <div class="toast-notification toast-${type}">
+                <div class="toast-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            </div>
+        `;
+        const el = document.createElement('div');
+        el.innerHTML = notificationHTML;
+        const toast = el.firstElementChild;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 10);
+        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    // Image gallery functions
+    function loadCarouselImages() {
+        const carouselInner = document.getElementById('carouselInner');
+        if (!carouselInner || productImages.length === 0) return;
+
+        carouselInner.innerHTML = '';
+
+        productImages.forEach((img, index) => {
+            const item = document.createElement('div');
+            item.className = 'carousel-item' + (index === 0 ? ' active' : '');
+            item.innerHTML = `
+                <div class="product-detail-image">
+                    <img src="${img.url}" alt="Фото ${index + 1}" 
+                         style="cursor: pointer; width: 100%; height: 100%; object-fit: cover;" 
+                         onclick="currentImageIndex = ${index}; openImageModal()">
+                </div>
+            `;
+            carouselInner.appendChild(item);
+        });
+
+        // Show carousel controls if more than one image
+        const prevBtn = document.getElementById('carouselPrev');
+        const nextBtn = document.getElementById('carouselNext');
+        if (productImages.length > 1) {
+            if (prevBtn) prevBtn.style.display = 'block';
+            if (nextBtn) nextBtn.style.display = 'block';
+        } else {
+            if (prevBtn) prevBtn.style.display = 'none';
+            if (nextBtn) nextBtn.style.display = 'none';
+        }
+
+        initializeImageZoom();
+    }
+
+    function initializeImageZoom() {
+        const containers = document.querySelectorAll('.product-detail-image');
+        containers.forEach(container => {
+            if (container.dataset.zoomBound === '1') return;
+            const img = container.querySelector('img');
+            if (!img) return;
+
+            let lens = container.querySelector('.zoom-lens');
+            if (!lens) {
+                lens = document.createElement('div');
+                lens.className = 'zoom-lens';
+                container.appendChild(lens);
+            }
+
+            const lensSize = 120;
+
+            const onMove = (e) => {
+                const rect = container.getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+
+                x = Math.max(0, Math.min(x, rect.width));
+                y = Math.max(0, Math.min(y, rect.height));
+
+                container.classList.add('zoom-active');
+                img.style.transformOrigin = `${(x / rect.width) * 100}% ${(y / rect.height) * 100}%`;
+
+                const lensX = Math.max(0, Math.min(x - lensSize / 2, rect.width - lensSize));
+                const lensY = Math.max(0, Math.min(y - lensSize / 2, rect.height - lensSize));
+                lens.style.left = `${lensX}px`;
+                lens.style.top = `${lensY}px`;
+            };
+
+            const onLeave = () => {
+                container.classList.remove('zoom-active');
+                img.style.transformOrigin = 'center center';
+            };
+
+            container.addEventListener('mouseenter', onMove);
+            container.addEventListener('mousemove', onMove);
+            container.addEventListener('mouseleave', onLeave);
+
+            container.dataset.zoomBound = '1';
+        });
+    }
+
+    function displayThumbnails() {
+        const thumbnailsContainer = document.getElementById('productThumbnails');
+        if (!thumbnailsContainer || productImages.length <= 1) return;
+
+        thumbnailsContainer.innerHTML = '';
+        thumbnailsContainer.style.display = 'flex';
+
+        productImages.forEach((img, index) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'product-thumbnail' + (index === 0 ? ' active' : '');
+            thumb.innerHTML = `<img src="${img.url}" alt="Фото ${index + 1}">`;
+            thumb.onclick = function () {
+                selectImage(index);
+            };
+            thumbnailsContainer.appendChild(thumb);
+        });
+    }
+
+    function selectImage(index) {
+        if (index < 0 || index >= productImages.length) return;
+
+        currentImageIndex = index;
+
+        // Update carousel to show selected image
+        const carousel = document.getElementById('productCarousel');
+        if (carousel) {
+            const bsCarousel = bootstrap.Carousel.getInstance(carousel) || new bootstrap.Carousel(carousel);
+            bsCarousel.to(index);
+        }
+
+        // Update active thumbnail
+        document.querySelectorAll('.product-thumbnail').forEach((thumb, i) => {
+            if (i === index) {
+                thumb.classList.add('active');
+            } else {
+                thumb.classList.remove('active');
+            }
+        });
+    }
+
+    function openImageModal() {
+        if (productImages.length === 0) return;
+
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        modal.classList.add('show');
+        modalImg.src = productImages[currentImageIndex].url;
+
+        // Prevent body scroll when modal is open
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageModal(event) {
+        if (event.target.id === 'imageModal' || event.target.className.includes('image-modal-close')) {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function prevImage(event) {
+        event.stopPropagation();
+        currentImageIndex = (currentImageIndex - 1 + productImages.length) % productImages.length;
+        document.getElementById('modalImage').src = productImages[currentImageIndex].url;
+        selectImage(currentImageIndex);
+    }
+
+    function nextImage(event) {
+        event.stopPropagation();
+        currentImageIndex = (currentImageIndex + 1) % productImages.length;
+        document.getElementById('modalImage').src = productImages[currentImageIndex].url;
+        selectImage(currentImageIndex);
+    }
+
+    // Keyboard navigation for image modal
+    document.addEventListener('keydown', function (e) {
+        const modal = document.getElementById('imageModal');
+        if (modal.classList.contains('show')) {
+            if (e.key === 'Escape') {
+                closeImageModal({ target: modal });
+            } else if (e.key === 'ArrowLeft') {
+                prevImage(e);
+            } else if (e.key === 'ArrowRight') {
+                nextImage(e);
+            }
+        }
+    });
+</script>
+{% endblock %}

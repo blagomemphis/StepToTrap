@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Step To Trap{% endblock %}
+
+{% block content %}
+<section class="hero-section py-4">
+    <div class="container-fluid px-3">
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="position-relative hero-banner">
+                    <img src="{{ url_for('static', filename='img/clothing/man.jpg') }}"
+                        class="img-fluid w-100 rounded shadow" alt="Мужская коллекция"
+                        style="height: 800px; object-fit: cover;">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-4 text-center">
+                        <a href="/catalog?category=men" class="btn btn-light btn-lg fw-bold px-5">
+                            <i class="fas fa-arrow-right"></i> Мужчинам
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="position-relative hero-banner">
+                    <img src="{{ url_for('static', filename='img/clothing/woman.jpg') }}"
+                        class="img-fluid w-100 rounded shadow" alt="Женская коллекция"
+                        style="height: 800px; object-fit: cover;">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-4 text-center">
+                        <a href="/catalog?category=women" class="btn btn-light btn-lg fw-bold px-5">
+                            <i class="fas fa-arrow-right"></i> Женщинам
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Популярные бренды</h2>
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <a href="/catalog?brand=stone%20island" class="text-decoration-none">
+                        <h4 class="fw-bold text-dark">Stone Island</h4>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <a href="/catalog?brand=cav%20empt" class="text-decoration-none">
+                        <h4 class="fw-bold text-dark">Cav Empt</h4>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <a href="/catalog?brand=c.p.%20company" class="text-decoration-none">
+                        <h4 class="fw-bold text-dark">C.P. Company</h4>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <a href="/catalog?brand=a%20cold%20wall" class="text-decoration-none">
+                        <h4 class="fw-bold text-dark">A Cold Wall</h4>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Популярные товары</h2>
+        <div class="row g-4" id="popularProducts">
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="popular-product-image-wrapper">
+                        <img src="{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}"
+                            class="popular-product-image" alt="Product Placeholder">
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Загрузка...</h5>
+                        <p class="card-text text-muted">Пожалуйста, подождите</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Наши преимущества</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-undo"
+                            style="font-size: 3.5rem; color: var(--primary-accent); margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="card-title">Лёгкий возврат и обмен</h5>
+                        <p class="card-text">30 дней на возврат или обмен без лишних вопросов — просто и прозрачно.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-headset"
+                            style="font-size: 3.5rem; color: var(--primary-accent); margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="card-title">Поддержка 24/7</h5>
+                        <p class="card-text">Консультируем по подбору размера, доставке и возвратам — в чате или по
+                            телефону.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-leaf"
+                            style="font-size: 3.5rem; color: var(--primary-accent); margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="card-title">Экологичные материалы</h5>
+                        <p class="card-text">Мы выбираем поставщиков, использующих переработанные и ответственные
+                            материалы.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="productDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productDetailTitle">Подробная информация</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="product-image-placeholder">
+                            <img id="productDetailImage"
+                                src="{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}"
+                                class="product-image" alt="Product Image">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 id="productDetailName">Название товара</h4>
+                        <p class="text-muted" id="productDetailCategory">Категория</p>
+                        <h3 class="text-primary mb-3" id="productDetailPrice">0 ₽</h3>
+                        <p id="productDetailDescription">Описание товара</p>
+                        <div class="mb-3">
+                            <label class="form-label">Количество:</label>
+                            <div class="input-group" style="width: 120px;">
+                                <button class="btn btn-outline-secondary" type="button" id="decreaseQty">−</button>
+                                <input type="text" class="form-control text-center" id="productQty" value="1" readonly>
+                                <button class="btn btn-outline-secondary" type="button" id="increaseQty">+</button>
+                            </div>
+                        </div>
+                        <p class="text-muted mb-3">
+                            <i class="fas fa-check-circle text-success"></i> В наличии: <span
+                                id="productDetailStock">0</span> шт.
+                        </p>
+                        <button class="btn btn-primary btn-lg w-100" id="addToCartBtn">
+                            <i class="fas fa-shopping-cart"></i> Добавить в корзину
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentProductId = null;
+    let userFavorites = new Set();
+    const PLACEHOLDER_IMAGE = "{{ url_for('static', filename='img/clothing/product_placeholder.jpeg') }}";
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadUserFavorites();
+        loadPopularProducts();
+    });
+
+    function loadUserFavorites() {
+        fetch('/api/favorites')
+            .then(response => response.json())
+            .then(favorites => {
+                userFavorites.clear();
+                favorites.forEach(product => {
+                    userFavorites.add(product.id);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading favorites:', error);
+            });
+    }
+
+
+
+    function loadPopularProducts() {
+        fetch('/api/products')
+            .then(response => response.json())
+            .then(products => {
+                const grid = document.getElementById('popularProducts');
+                grid.innerHTML = '';
+
+                const popularProducts = products.slice(0, 4);
+
+                popularProducts.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'col-md-3';
+                    const imageUrl = product.image_url || PLACEHOLDER_IMAGE;
+                    productCard.innerHTML = `
+                    <div class="card h-100 shadow-sm product-card" style="cursor: pointer;" onclick="goToCatalogProduct(${product.id})">
+                        <div class="popular-product-image-wrapper">
+                            <img src="${imageUrl}" alt="${product.name}" class="popular-product-image">
+                        </div>
+                        <div class="card-body text-center">
+                            <h5 class="card-title" style="cursor: pointer;">${product.name}</h5>
+                            <p class="text-dark fw-bold">${product.price} ₽</p>
+                        </div>
+                    </div>
+                `;
+                    grid.appendChild(productCard);
+                });
+            });
+    }
+
+    function goToCatalogProduct(productId) {
+        window.location.href = `/catalog?product_id=${productId}`;
+    }
+
+    function showProductDetail(productId) {
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                currentProductId = product.id;
+                document.getElementById('productDetailTitle').textContent = product.name;
+                document.getElementById('productDetailName').textContent = product.name;
+                document.getElementById('productDetailCategory').textContent = product.category;
+                document.getElementById('productDetailPrice').textContent = product.price + ' ₽';
+                document.getElementById('productDetailDescription').textContent = product.description || 'Подробное описание товара';
+                document.getElementById('productDetailStock').textContent = product.stock;
+                document.getElementById('productQty').value = '1';
+
+                const imageUrl = product.image_url || PLACEHOLDER_IMAGE;
+                document.getElementById('productDetailImage').src = imageUrl;
+                document.getElementById('productDetailImage').alt = product.name;
+
+                const modal = new bootstrap.Modal(document.getElementById('productDetailModal'));
+                modal.show();
+            });
+    }
+
+    document.getElementById('decreaseQty').addEventListener('click', function () {
+        const qty = parseInt(document.getElementById('productQty').value);
+        if (qty > 1) {
+            document.getElementById('productQty').value = qty - 1;
+        }
+    });
+
+    document.getElementById('increaseQty').addEventListener('click', function () {
+        const qty = parseInt(document.getElementById('productQty').value);
+        const stock = parseInt(document.getElementById('productDetailStock').textContent);
+        if (qty < stock) {
+            document.getElementById('productQty').value = qty + 1;
+        }
+    });
+
+    document.getElementById('addToCartBtn').addEventListener('click', function () {
+        const qty = parseInt(document.getElementById('productQty').value);
+        addToCartWithQty(currentProductId, qty);
+    });
+
+    function addToCartFromHome(event, productId) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        fetch('/api/user/profile')
+            .then(response => {
+                if (response.status === 401) {
+                    alert('Пожалуйста, войдите в систему, чтобы добавить товар в корзину');
+                    window.location.href = '/login';
+                    return null;
+                }
+                return response.json();
+            })
+            .then(user => {
+                if (user) {
+                    addToCartWithQty(productId, 1);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Пожалуйста, войдите в систему');
+                window.location.href = '/login';
+            });
+    }
+
+    function addToCartWithQty(productId, quantity) {
+        fetch('/api/cart', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: quantity
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('productDetailModal'));
+                    if (modal) {
+                        modal.hide();
+                    }
+                    showNotification('Товар добавлен в корзину!', 'success');
+                } else {
+                    showNotification(data.error || 'Ошибка при добавлении в корзину', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Ошибка при добавлении в корзину', 'danger');
+            });
+    }
+
+    function toggleFavorite(event, productId) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        fetch('/api/favorites', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                product_id: productId
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const btn = event.target.closest('.favorite-btn');
+                    if (data.removed) {
+                        btn.classList.remove('btn-danger');
+                        btn.classList.add('btn-outline-danger');
+                        userFavorites.delete(productId);
+                        showNotification('Товар удален из избранного', 'info');
+                    } else {
+                        btn.classList.remove('btn-outline-danger');
+                        btn.classList.add('btn-danger');
+                        userFavorites.add(productId);
+                        showNotification('Товар добавлен в избранное!', 'success');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Ошибка при добавлении в избранное', 'danger');
+            });
+    }
+
+    function showNotification(message, type = 'info') {
+        const notificationHTML = `
+        <div class="toast-notification toast-${type}">
+            <div class="toast-content">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+        </div>
+    `;
+
+        const container = document.body;
+        const notificationElement = document.createElement('div');
+        notificationElement.innerHTML = notificationHTML;
+        container.appendChild(notificationElement.firstElementChild);
+
+        const toast = container.querySelector('.toast-notification');
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 10);
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

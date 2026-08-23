@@ -1,0 +1,718 @@
+/*
+ * New Style: Branded Clothing Store
+ * Theme: Monochrome (Black, White, Graphite Gray) with Neon/Dark Purple Accent
+ * Font: Montserrat (or a clean system sans-serif fallback)
+ */
+
+:root {
+    /* New Color Palette (Monochrome + Blue Accent) */
+    --primary-accent: #0d6efd;
+    /* Bootstrap Blue */
+    --secondary-accent: #333333;
+    /* Graphite Gray */
+    --background-white: #FFFFFF;
+    --background-light: #FAFAFA;
+    /* Off-White */
+    --text-dark: #1A1A1A;
+    /* Black/Very Dark Gray */
+    --text-light: #666666;
+    /* Dark Gray */
+    --border-color: #CCCCCC;
+    /* Light Gray Border */
+
+    /* Mapping old variables to new theme */
+    --primary-pink: var(--primary-accent);
+    --light-pink: var(--background-light);
+    --dark-pink: var(--secondary-accent);
+    --accent-pink: var(--border-color);
+    --pale-pink: var(--background-light);
+    --border-light: var(--border-color);
+
+    /* Status Colors (Kept functional but with new shades) */
+    --green: #00A86B;
+    /* Success */
+    --light-green: #E6F7F0;
+    --blue: #0d6efd;
+    /* Info */
+    --light-blue: #E6F0FF;
+    --orange: #FF8C00;
+    /* Warning */
+    --light-orange: #FFF5E6;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* Changed font to a modern sans-serif */
+    font-family: 'Montserrat', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--background-white);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+/* Navigation */
+.navbar {
+    /* Monochrome look */
+    background: var(--background-white);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    /* Bolder font */
+    font-size: 1.6rem;
+    color: var(--text-dark) !important;
+    letter-spacing: 1px;
+    /* Wider spacing for modern look */
+    text-transform: uppercase;
+}
+
+.navbar-brand i {
+    margin-right: 8px;
+    color: var(--primary-accent);
+    /* Accent color for icon */
+}
+
+.nav-link {
+    color: var(--text-dark) !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.nav-link:hover {
+    color: var(--primary-accent) !important;
+    /* Accent on hover */
+}
+
+/* Dropdown menu on hover */
+.navbar-nav .nav-item.dropdown:hover .dropdown-menu {
+    display: block;
+    margin-top: 0;
+}
+
+.dropdown-menu {
+    border-radius: 0;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    animation: fadeInDown 0.3s ease;
+    z-index: 1050 !important;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-item {
+    color: var(--text-dark);
+    transition: all 0.2s ease;
+    padding: 0.5rem 1rem;
+}
+
+.dropdown-item:hover {
+    background-color: var(--background-light);
+    color: var(--primary-accent);
+    padding-left: 1.5rem;
+}
+
+.dropdown-item i {
+    color: var(--primary-accent);
+}
+
+.dropdown-divider {
+    border-color: var(--border-color);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 0;
+    /* Sharp edges for modern look */
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background-color: var(--primary-accent);
+    border-color: var(--primary-accent);
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-accent);
+    /* Darker hover */
+    border-color: var(--secondary-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(122, 0, 255, 0.3);
+}
+
+.btn-secondary {
+    background-color: var(--background-light);
+    border-color: var(--secondary-accent);
+    color: var(--secondary-accent);
+    font-weight: 600;
+}
+
+.btn-secondary:hover {
+    background-color: var(--border-color);
+    border-color: var(--secondary-accent);
+    color: var(--text-dark);
+}
+
+/* Success, Danger, Warning, Info buttons keep their functional colors */
+.btn-success {
+    background-color: var(--green);
+    border-color: var(--green);
+    color: white;
+    font-weight: 600;
+}
+
+.btn-success:hover {
+    background-color: #008C5A;
+    border-color: #008C5A;
+}
+
+.btn-danger {
+    background-color: #CC0000;
+    /* Stronger red */
+    border-color: #CC0000;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-danger:hover {
+    background-color: #A30000;
+    border-color: #A30000;
+}
+
+.btn-warning {
+    background-color: var(--orange);
+    border-color: var(--orange);
+    color: white;
+    font-weight: 600;
+}
+
+.btn-warning:hover {
+    background-color: #CC7000;
+    border-color: #CC7000;
+}
+
+.btn-info {
+    background-color: var(--blue);
+    border-color: var(--blue);
+    color: white;
+    font-weight: 600;
+}
+
+.btn-info:hover {
+    background-color: #0056B3;
+    border-color: #0056B3;
+}
+
+.btn-outline-primary {
+    color: var(--primary-accent);
+    border-color: var(--primary-accent);
+    border-radius: 0;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-accent);
+    border-color: var(--primary-accent);
+    color: white;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+/* Cards */
+.card {
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    /* Sharp edges */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.card-header {
+    background-color: var(--background-light);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Forms */
+.form-control,
+.form-select {
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    /* Sharp edges */
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 0.2rem rgba(122, 0, 255, 0.25);
+}
+
+.form-label {
+    color: var(--text-dark);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 0;
+    /* Sharp edges */
+    border: 1px solid;
+    padding: 1rem 1.25rem;
+}
+
+.alert-info {
+    background-color: var(--light-blue);
+    border-color: var(--blue);
+    color: #004085;
+}
+
+.alert-success {
+    background-color: var(--light-green);
+    border-color: var(--green);
+    color: #004D33;
+}
+
+.alert-warning {
+    background-color: var(--light-orange);
+    border-color: var(--orange);
+    color: #854F00;
+}
+
+.alert-danger {
+    background-color: #FFEEEE;
+    border-color: #CC0000;
+    color: #850000;
+}
+
+/* Tables */
+.table {
+    border-collapse: collapse;
+}
+
+.table thead {
+    background-color: var(--secondary-accent);
+    /* Dark header */
+    color: var(--background-white);
+    /* White text */
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: var(--background-light);
+}
+
+.table td {
+    padding: 0.75rem;
+    vertical-align: middle;
+}
+
+/* Badges */
+.badge {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0;
+    /* Sharp edges */
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+.badge-primary {
+    background-color: var(--primary-accent);
+    color: white;
+}
+
+.badge-success {
+    background-color: var(--green);
+    color: white;
+}
+
+.badge-warning {
+    background-color: var(--orange);
+    color: white;
+}
+
+.badge-danger {
+    background-color: #CC0000;
+    color: white;
+}
+
+.badge-info {
+    background-color: var(--blue);
+    color: white;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 0;
+    /* Sharp edges */
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: inline-block;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background-color: var(--light-orange);
+    color: #854F00;
+}
+
+.status-processing {
+    background-color: var(--light-blue);
+    color: #004085;
+}
+
+.status-ready {
+    background-color: var(--light-green);
+    color: #004D33;
+}
+
+.status-shipped {
+    background-color: var(--background-light);
+    color: var(--secondary-accent);
+    border: 1px solid var(--secondary-accent);
+}
+
+/* Footer */
+footer {
+    background: var(--background-light);
+    border-top: 1px solid var(--border-color);
+    color: var(--text-light);
+    padding: 3rem 0 1rem;
+    margin-top: 4rem;
+}
+
+footer a {
+    color: var(--primary-accent);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: var(--secondary-accent);
+    text-decoration: underline;
+}
+
+/* Product Cards */
+.product-card {
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    /* Sharp edges */
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: var(--background-white);
+}
+
+.product-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+}
+
+.product-image {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    background-color: var(--background-light);
+}
+
+.product-image-placeholder {
+    height: 300px;
+    background-color: var(--background-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.product-image-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.popular-product-image-wrapper {
+    height: 220px;
+    overflow: hidden;
+    background-color: var(--background-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+.popular-product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.product-info {
+    padding: 1rem;
+}
+
+.product-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+}
+
+.product-price {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary-accent);
+    margin-bottom: 0.75rem;
+}
+
+.product-rating {
+    color: var(--orange);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Modals */
+.modal-content {
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    /* Sharp edges */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    color: var(--background-white);
+    text-transform: uppercase;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+    /* White close button on dark background */
+}
+
+/* Pagination */
+.pagination .page-link {
+    color: var(--primary-accent);
+    border-color: var(--border-color);
+    border-radius: 0;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--background-light);
+    border-color: var(--primary-accent);
+    color: var(--secondary-accent);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-accent);
+    border-color: var(--primary-accent);
+    color: white;
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: 2.8rem;
+    margin-bottom: 1.5rem;
+}
+
+h2 {
+    font-size: 2.2rem;
+    margin-bottom: 1.25rem;
+}
+
+h3 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+
+/* Links */
+a {
+    color: var(--primary-accent);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: var(--secondary-accent);
+    text-decoration: underline;
+}
+
+/* Utilities */
+.text-primary {
+    color: var(--primary-accent) !important;
+}
+
+.text-secondary {
+    color: var(--text-light) !important;
+}
+
+.bg-light-pink {
+    background-color: var(--background-light);
+}
+
+.bg-pale-pink {
+    background-color: var(--background-light);
+}
+
+.border-pink {
+    border-color: var(--border-color) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.4rem;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2 {
+        font-size: 1.7rem;
+    }
+
+    .product-image {
+        height: 200px;
+    }
+
+    .popular-product-image-wrapper {
+        height: 200px;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* --- New Styles for Admin Panel Navigation (Phase 6) --- */
+
+/* Hide the old sidebar (assuming it uses a common class like .sidebar or .admin-sidebar) */
+/* I will use a general selector to hide the sidebar structure, which will be identified in Phase 6 */
+.admin-sidebar {
+    display: none !important;
+}
+
+/* Placeholder for the new horizontal navigation container */
+.admin-navbar-horizontal {
+    background-color: var(--secondary-accent);
+    /* Dark background for admin nav */
+    padding: 0;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.admin-navbar-horizontal .nav-tabs {
+    border-bottom: none;
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 0;
+}
+
+.admin-navbar-horizontal .nav-item {
+    margin-bottom: 0;
+}
+
+.admin-navbar-horizontal .nav-link {
+    color: var(--background-white) !important;
+    border: none;
+    border-radius: 0;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.admin-navbar-horizontal .nav-link:hover {
+    background-color: #444444;
+    /* Slightly lighter dark gray on hover */
+    color: var(--primary-accent) !important;
+}
+
+.admin-navbar-horizontal .nav-link.active {
+    background-color: var(--primary-accent) !important;
+    /* Neon purple active tab */
+    color: var(--background-white) !important;
+    border-bottom: 3px solid var(--primary-accent);
+    /* Visual highlight */
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure content area is not affected by sidebar removal */
+.admin-content-area {
+    width: 100%;
+    /* Take full width */
+    padding: 0 15px;
+}
+
+/* End of New Styles for Admin Panel Navigation */

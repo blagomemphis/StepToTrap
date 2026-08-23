@@ -1,0 +1,650 @@
+{% extends "base.html" %}
+
+{% block title %}Оформление заказа - Step To Trap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .checkout-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .checkout-section h5 {
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: #333;
+    }
+
+    .form-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .form-section.full {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #333;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    }
+
+    .order-summary {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        border: 1px solid #eee;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    .summary-item.total {
+        border-top: 1px solid #eee;
+        padding-top: 12px;
+        margin-top: 12px;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .payment-options {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .payment-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .payment-option:hover {
+        border-color: #0d6efd;
+        background: #f8f9fa;
+    }
+
+    .payment-option input[type="radio"] {
+        cursor: pointer;
+    }
+
+    .qr-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qr-modal.show {
+        display: flex;
+    }
+
+    .qr-modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .qr-modal-content h4 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .qr-code-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px auto;
+        display: inline-block;
+        border: 2px solid #eee;
+    }
+
+    .qr-info {
+        font-size: 14px;
+        color: #666;
+        margin: 15px 0;
+    }
+
+    .qr-amount {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary-accent);
+        margin: 15px 0;
+    }
+
+    .btn-close-qr {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        margin-top: 15px;
+        min-width: 210px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-close-qr:hover {
+        background: #5a6268;
+    }
+
+    .qr-modal-actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .qr-modal-actions .btn-close-qr {
+        flex: 1 1 0;
+    }
+
+    .loyalty-section {
+        background: #e8f4f8;
+        border-left: 4px solid #0d6efd;
+        padding: 16px;
+        border-radius: 4px;
+        margin-bottom: 16px;
+    }
+
+    .loyalty-section h6 {
+        margin-bottom: 12px;
+        color: #0d6efd;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background: #0d6efd;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+        background: #0b5ed7;
+    }
+
+    .btn-submit:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+        .form-section {
+            grid-template-columns: 1fr;
+        }
+
+        .checkout-container {
+            padding: 0 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="checkout-container">
+        <h2 class="mb-4">Оформление заказа</h2>
+
+        <div class="row">
+            <!-- Main Checkout Form -->
+            <div class="col-lg-7">
+                <form id="checkoutForm">
+                    <!-- Delivery Information -->
+                    <div class="checkout-section">
+
+
+                        <div class="form-section">
+                            <div class="form-group">
+                                <label for="firstName">Имя</label>
+                                <input type="text" id="firstName" placeholder="Иван" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Фамилия</label>
+                                <input type="text" id="lastName" placeholder="Петров" required>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-group">
+                                <label for="phone">Телефон</label>
+                                <input type="tel" id="phone" placeholder="+7 (999) 123-45-67" required>
+                            </div>
+
+                        </div>
+
+                        <div class="form-section full">
+                            <div class="form-group">
+                                <label for="address">Адрес доставки</label>
+                                <input type="text" id="address" placeholder="ул. Примерная, д. 123, кв. 45" required>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-group">
+                                <label for="deliveryDate">Дата доставки</label>
+                                <input type="date" id="deliveryDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="deliveryTime">Время доставки</label>
+                                <select id="deliveryTime" required>
+                                    <option value="">Выберите время</option>
+                                    <option value="10:00-11:00">10:00 - 11:00</option>
+                                    <option value="11:00-12:00">11:00 - 12:00</option>
+                                    <option value="12:00-13:00">12:00 - 13:00</option>
+                                    <option value="13:00-14:00">13:00 - 14:00</option>
+                                    <option value="14:00-15:00">14:00 - 15:00</option>
+                                    <option value="15:00-16:00">15:00 - 16:00</option>
+                                    <option value="16:00-17:00">16:00 - 17:00</option>
+                                    <option value="17:00-18:00">17:00 - 18:00</option>
+                                    <option value="18:00-19:00">18:00 - 19:00</option>
+                                    <option value="19:00-20:00">19:00 - 20:00</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="checkout-section">
+                        <h5><i class="fas fa-credit-card"></i> Способ оплаты</h5>
+
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="cash" checked>
+                                <div>
+                                    <strong>💵 Наличные при получении</strong>
+                                    <br>
+                                    <small>Оплатите заказ курьеру при доставке</small>
+                                </div>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="qr">
+                                <div>
+                                    <strong>📱 QR код (СБП)</strong>
+                                    <br>
+                                    <small>Оплатите через Систему Быстрых Платежей</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit mb-4">
+                        <i class="fas fa-check"></i> Оформить заказ
+                    </button>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-5">
+                <div class="order-summary" style="position: sticky; top: 100px;">
+                    <h6 class="mb-4" style="font-weight: 600;">Сумма заказа</h6>
+
+                    <div id="orderItemsList"
+                        style="max-height: 300px; overflow-y: auto; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee;">
+                        <div class="alert alert-info">
+                            <i class="fas fa-spinner fa-spin"></i> Загрузка товаров...
+                        </div>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Подитог:</span>
+                        <span id="summarySubtotal">0 ₽</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Доставка:</span>
+                        <span id="summaryDelivery">0 ₽</span>
+                    </div>
+
+                    <div class="summary-item total">
+                        <span>К оплате:</span>
+                        <span id="summaryTotal">0 ₽</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Списано баллов:</span>
+                        <span id="summaryRedeemed">0</span>
+                    </div>
+
+                    <div class="loyalty-section">
+                        <h6>Бонусные баллы</h6>
+                        <p id="availablePointsText">Доступно баллов: <strong id="availablePoints">0</strong></p>
+                        <div class="d-flex gap-2">
+                            <input type="number" id="pointsToRedeem" class="form-control" min="0" step="1" value="0"
+                                style="max-width:140px;">
+                            <button type="button" class="btn btn-outline-primary" id="applyPointsBtn">Применить
+                                баллы</button>
+                        </div>
+                        <small class="text-muted">Вы можете списать баллы в рублях. Максимум — доступный баланс и сумма
+                            заказа.</small>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Начислим баллов:</span>
+                        <span id="summaryPoints" style="display: inline;">0</span>
+                        <small id="pointsWarning" class="text-danger" style="display: none;">Бонусы не начисляются при
+                            их списании</small>
+                    </div>
+
+                    <div style="margin-top: 16px;">
+                        <a href="/cart" class="btn btn-outline-secondary w-100" style="padding: 8px; font-size: 14px;">
+                            <i class="fas fa-arrow-left"></i> Вернуться в корзину
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="qr-modal">
+        <div class="qr-modal-content">
+            <h4>💳 Оплата по QR коду</h4>
+            <p class="qr-info">Отсканируйте QR код в приложении вашего банка</p>
+            <div class="qr-amount" id="qrAmount">0 ₽</div>
+            <div class="qr-code-container">
+                <div id="qrCodeDiv"></div>
+            </div>
+            <p class="qr-info" style="font-size: 12px;">После оплаты нажмите "Готово" для завершения оформления заказа
+            </p>
+            <div class="qr-modal-actions">
+                <button class="btn-close-qr" onclick="confirmQRPayment()">✓ Оплачено, продолжить</button>
+                <button class="btn-close-qr" onclick="closeQRModal()" style="background: #dc3545;">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+    let cartItems = [];
+    let currentDiscount = 0;
+    let availablePoints = 0;
+    let redeemedPoints = 0;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadCartItems();
+        setMinDeliveryDate();
+        loadUserInfo();
+    });
+
+    function setMinDeliveryDate() {
+        const today = new Date();
+        today.setDate(today.getDate() + 1);
+        const minDate = today.toISOString().split('T')[0];
+        document.getElementById('deliveryDate').min = minDate;
+        document.getElementById('deliveryDate').value = minDate;
+    }
+
+    function loadUserInfo() {
+        fetch('/api/user')
+            .then(response => response.json())
+            .then(user => {
+                document.getElementById('firstName').value = user.first_name || '';
+                document.getElementById('lastName').value = user.last_name || '';
+                document.getElementById('phone').value = user.phone || '';
+                const addr = document.getElementById('address');
+                if (addr) addr.value = user.address || '';
+                // Loyalty points
+                availablePoints = Number(user.loyalty_points || 0);
+                const availEl = document.getElementById('availablePoints');
+                if (availEl) availEl.textContent = availablePoints;
+                const ptsInput = document.getElementById('pointsToRedeem');
+                if (ptsInput) ptsInput.max = availablePoints;
+            })
+            .catch(error => console.error('Error loading user:', error));
+    }
+
+    function loadCartItems() {
+        fetch('/api/cart')
+            .then(response => response.json())
+            .then(items => {
+                cartItems = items;
+                displayCartItems();
+                updateOrderSummary();
+            })
+            .catch(error => console.error('Error loading cart:', error));
+    }
+
+    function displayCartItems() {
+        const container = document.getElementById('orderItemsList');
+        if (cartItems.length === 0) {
+            container.innerHTML = '<div class="alert alert-warning">Корзина пуста</div>';
+            return;
+        }
+
+        let html = '';
+        cartItems.forEach(item => {
+            const sizeText = item.size ? `<div style="font-size: 11px; color: #0d6efd; font-weight: 500;">Размер: ${item.size}</div>` : '';
+            html += `
+                <div style="display: flex; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #eee;">
+                    <img src="${item.image_url || '/static/img/clothing/product_placeholder.jpeg'}" 
+                         alt="${item.name}" 
+                         style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 14px; font-weight: 500;">${item.name}</div>
+                        ${sizeText}
+                        <div style="font-size: 12px; color: #999; margin-bottom: 4px;">${item.quantity}x ${item.price} ₽</div>
+                        <div style="color: #0d6efd; font-weight: 600;">${item.price * item.quantity} ₽</div>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function updateOrderSummary() {
+        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const delivery = 0;
+        // Use redeemedPoints (selected by user) as discount
+        const total = subtotal + delivery - (redeemedPoints || 0);
+
+        document.getElementById('summarySubtotal').textContent = subtotal + ' ₽';
+        document.getElementById('summaryDelivery').textContent = delivery + ' ₽';
+        document.getElementById('summaryTotal').textContent = total + ' ₽';
+        const points = Math.floor(Math.max(0, total) * 0.05);
+        const ptsEl = document.getElementById('summaryPoints');
+        if (ptsEl) ptsEl.textContent = points;
+
+        const redeemedEl = document.getElementById('summaryRedeemed');
+        if (redeemedEl) redeemedEl.textContent = (redeemedPoints || 0);
+
+        const pointsWarning = document.getElementById('pointsWarning');
+        if (redeemedPoints > 0) {
+            pointsWarning.style.display = 'inline';
+            summaryPoints.style.display = 'none';
+        } else {
+            pointsWarning.style.display = 'none';
+            summaryPoints.style.display = 'inline';
+        }
+    }
+
+
+    document.getElementById('checkoutForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+        // Если выбрана оплата по QR коду, показываем модальное окно
+        if (paymentMethod === 'qr') {
+            showQRModal();
+        } else {
+            submitOrder();
+        }
+    });
+
+    function showQRModal() {
+        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const total = subtotal - (redeemedPoints || 0);
+
+        document.getElementById('qrAmount').textContent = total + ' ₽';
+
+        // Очищаем предыдущий QR код
+        const qrDiv = document.getElementById('qrCodeDiv');
+        qrDiv.innerHTML = '';
+
+        // Генерируем данные для QR кода (можно использовать реальные данные СБП)
+        const qrData = `https://qr.nspk.ru/proforma/${generateOrderId()}?amount=${total}&purpose=Оплата заказа`;
+
+        // Создаем QR код
+        new QRCode(qrDiv, {
+            text: qrData,
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        document.getElementById('qrModal').classList.add('show');
+    }
+
+    function closeQRModal() {
+        document.getElementById('qrModal').classList.remove('show');
+    }
+
+    function confirmQRPayment() {
+        // Закрываем модальное окно и отправляем заказ
+        closeQRModal();
+        submitOrder();
+    }
+
+    function generateOrderId() {
+        return 'ORD-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    }
+
+    document.getElementById('applyPointsBtn').addEventListener('click', function () {
+        const ptsInput = document.getElementById('pointsToRedeem');
+        let v = Number(ptsInput.value || 0);
+        if (isNaN(v) || v < 0) v = 0;
+        // Max redeemable is user's available points and subtotal + delivery
+        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const maxAllowed = Math.min(availablePoints, Math.floor(subtotal));
+        if (v > maxAllowed) v = maxAllowed;
+        redeemedPoints = Math.floor(v);
+        ptsInput.value = redeemedPoints;
+        updateOrderSummary();
+    });
+
+    function submitOrder() {
+        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+        const orderData = {
+            items: cartItems,
+            total_price: subtotal,
+            delivery_fee: 0,
+            points_to_redeem: redeemedPoints || 0,
+            delivery_date: document.getElementById('deliveryDate').value,
+            delivery_time: document.getElementById('deliveryTime').value,
+            delivery_address: document.getElementById('address').value,
+            payment_method: document.querySelector('input[name="paymentMethod"]:checked').value,
+            payment_status: 'pending'
+        };
+
+        // Validate form
+        if (!orderData.delivery_date || !orderData.delivery_time || !orderData.delivery_address) {
+            alert('Пожалуйста, заполните все поля доставки');
+            return;
+        }
+
+        // Update user profile
+        fetch('/api/user/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            })
+        }).then(() => {
+            // Submit order
+            fetch('/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const pts = data.points_awarded != null ? data.points_awarded : Math.floor((orderData.total_price + (orderData.delivery_fee || 0)) * 0.05);
+                        alert(`Заказ оформлен! Будет начислено ${pts} баллов.`);
+                        window.location.href = `/profile?tab=orders&order_id=${data.order_id}`;
+                    } else {
+                        alert('Ошибка при оформлении заказа: ' + (data.error || 'Неизвестная ошибка'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Ошибка при отправке заказа');
+                });
+        });
+    }
+    // Подтверждение теперь показываем в списке заказов, переносим пользователя в профиль
+</script>
+{% endblock %}

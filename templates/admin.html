@@ -1,0 +1,1297 @@
+{% extends "base.html" %}
+
+{% block title %}Панель администратора{% endblock %}
+
+{% block content %}
+<style>
+    .admin-container {
+        min-height: 100vh;
+        background-color: var(--background-light);
+    }
+
+    .admin-main {
+        flex: 1;
+        padding: 30px;
+    }
+
+    /* Re-style old elements to fit new theme */
+    .dashboard-card {
+        background: var(--background-white);
+        padding: 20px;
+        border-radius: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border-color);
+    }
+
+    .dashboard-card-content .value {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--primary-accent);
+    }
+
+    .dashboard-card-icon {
+        font-size: 40px;
+        opacity: 0.3;
+        color: var(--secondary-accent);
+    }
+
+    .btn-add {
+        background: var(--primary-accent);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 0;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-transform: uppercase;
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(122, 0, 255, 0.3);
+    }
+
+    .content-section {
+        background: white;
+        padding: 20px;
+        border-radius: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+        display: none;
+        border: 1px solid var(--border-color);
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    table th {
+        background-color: var(--secondary-accent);
+        color: var(--background-white);
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid var(--secondary-accent);
+        text-transform: uppercase;
+    }
+
+    .stat-box .value {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--primary-accent);
+    }
+
+    .stat-box .icon {
+        font-size: 40px;
+        color: var(--primary-accent);
+        margin-bottom: 15px;
+    }
+
+    .order-item-list .price {
+        font-weight: 600;
+        color: var(--primary-accent);
+    }
+
+    .client-orders-list .total {
+        font-weight: 600;
+        color: var(--primary-accent);
+    }
+
+    .stock-level-low {
+        color: #CC0000;
+        font-weight: 600;
+    }
+
+    .stock-level-ok {
+        color: #00A86B;
+        font-weight: 600;
+    }
+
+    .stock-level-high {
+        color: #007BFF;
+        font-weight: 600;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    table tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.2s;
+    }
+
+    table tbody tr:hover {
+        background-color: var(--background-light);
+    }
+
+    table td {
+        padding: 12px 15px;
+        vertical-align: middle;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+        margin: 0 2px;
+        border-radius: 3px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-sm.btn-primary {
+        background-color: var(--primary-accent);
+        color: white;
+    }
+
+    .btn-sm.btn-primary:hover {
+        background-color: var(--secondary-accent);
+        transform: translateY(-1px);
+    }
+
+    .btn-sm.btn-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-sm.btn-danger:hover {
+        background-color: #c82333;
+        transform: translateY(-1px);
+    }
+
+    .search-box {
+        margin-top: 15px;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 0;
+        font-size: 0.95rem;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--primary-accent);
+        box-shadow: 0 0 0 2px rgba(122, 0, 255, 0.1);
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .text-danger {
+        color: #dc3545;
+    }
+
+    .text-muted {
+        color: #666;
+    }
+
+    .text-muted.small {
+        font-size: 0.875rem;
+    }
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        max-width: 600px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+        padding: 0;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-close:hover {
+        color: #000;
+    }
+
+    #orderDetailContent {
+        padding: 20px;
+    }
+
+    #orderDetailContent table {
+        margin-top: 10px;
+    }
+
+    #orderDetailContent table td,
+    #orderDetailContent table th {
+        padding: 8px;
+        text-align: left;
+    }
+</style>
+
+<div class="admin-container">
+    <div class="admin-navbar-horizontal">
+        <ul class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link active" href="#" data-section="dashboard"><i
+                        class="fas fa-tachometer-alt"></i> <span>Сводка</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-section="products"><i class="fas fa-box"></i>
+                    <span>Товары</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-section="orders"><i class="fas fa-receipt"></i>
+                    <span>Заказы</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-section="returns"><i class="fas fa-undo"></i>
+                    <span>Возвраты</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-section="clients"><i class="fas fa-users"></i>
+                    <span>Клиенты</span></a></li>
+            <li class="nav-item ms-auto"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i>
+                    <span>Выход</span></a></li>
+        </ul>
+    </div>
+    <div class="admin-main container-fluid">
+        <div class="admin-header">
+            <h1>Панель администратора</h1>
+            <div>
+                {% set full_name = ((session.get('first_name','') ~ ' ' ~ session.get('last_name','')).strip()) %}
+                Привет, {{ full_name if full_name else session.get('username', 'Сотрудник') }}!
+            </div>
+        </div>
+
+        <!-- ДАШБОРОД -->
+        <div id="dashboard" class="content-section active">
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-content">
+                        <h3>Новые заказы</h3>
+                        <div class="value" id="new-orders">0</div>
+                    </div>
+                    <div class="dashboard-card-icon">🛒</div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-content">
+                        <h3>В обработке</h3>
+                        <div class="value" id="processing-orders">0</div>
+                    </div>
+                    <div class="dashboard-card-icon">📦</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТОВАРЫ -->
+        <div id="products" class="content-section">
+            <div class="section-header">
+                <h2>Управление товарами</h2>
+                {% if session.role != 'employee' %}
+                <button class="btn-add" onclick="openProductModal()">Добавить товар</button>
+                {% endif %}
+            </div>
+            <div class="search-box">
+                <input type="text" id="productSearch" placeholder="Поиск по товарам...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Изображение</th>
+                        <th>Название</th>
+                        <th>Категория</th>
+                        <th>Цена</th>
+                        <th>Запас</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ЗАКАЗЫ -->
+        <div id="orders" class="content-section">
+            <div class="section-header">
+                <h2>Управление заказами</h2>
+            </div>
+            <div class="search-box">
+                <input type="text" id="orderSearch" placeholder="Поиск по заказам...">
+            </div>
+
+            <div id="newOrdersBox" class="content-section active" style="padding: 16px; margin-top: 12px;">
+                <h3 style="margin-top:0">Новые заказы</h3>
+                <div id="newOrdersList"></div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент</th>
+                        <th>Статус</th>
+                        <th>Сумма</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ДЕТАЛИ ЗАКАЗА (модальное окно) -->
+        <div id="orderDetailModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Детали заказа</h2>
+                    <button class="modal-close" onclick="closeModal('orderDetailModal')">×</button>
+                </div>
+                <div id="orderDetailContent"></div>
+            </div>
+        </div>
+
+        <!-- КЛИЕНТЫ -->
+        <!-- ВОЗВРАТЫ -->
+        <div id="returns" class="content-section">
+            <div class="section-header">
+                <h2>Управление возвратами</h2>
+            </div>
+            <div class="search-box">
+                <input type="text" id="returnsSearch" placeholder="Поиск по возвратам...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент</th>
+                        <th>Товар</th>
+                        <th>Фото</th>
+                        <th>Кол-во</th>
+                        <th>Причина</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="returnsTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="clients" class="content-section">
+            <div class="section-header">
+                <h2>Клиенты</h2>
+            </div>
+            <div class="search-box">
+                <input type="text" id="clientSearch" placeholder="Поиск по клиентам...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Email</th>
+                        <th>Телефон</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- ДЕТАЛИ КЛИЕНТА (модальное окно) -->
+        <div id="clientDetailModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Детали клиента</h2>
+                    <button class="modal-close" onclick="closeModal('clientDetailModal')">×</button>
+                </div>
+                <div id="clientDetailContent"></div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО ТОВАРА -->
+        <div id="productModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="productModalTitle">Добавить товар</h2>
+                    <button class="modal-close" onclick="closeModal('productModal')">×</button>
+                </div>
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="form-group">
+                        <label for="productName">Название</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Описание</label>
+                        <textarea id="productDescription" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Категория</label>
+                        <input type="text" id="productCategory" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Цена</label>
+                        <input type="number" id="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Запас</label>
+                        <input type="number" id="productStock" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Изображения товара</label>
+                        <div id="productImages" class="mb-3">
+                            <!-- Images will be loaded here -->
+                        </div>
+                        <input type="file" id="imageUpload" accept="image/*" class="form-control mb-2">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="uploadProductImage()">Загрузить
+                            изображение</button>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" class="btn-cancel" onclick="closeModal('productModal')">Отмена</button>
+                        <button type="submit" class="btn-submit">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // helper to parse timestamps reliably
+    // Treat naive timestamps (no timezone) as LOCAL time to avoid +3h offsets.
+    function parseTimestamp(ts) {
+        if (!ts) return null;
+        try {
+            if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(ts)) return new Date(ts);
+            const m = ts.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+            if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+            return new Date(ts);
+        } catch (e) { return new Date(ts); }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        // Navigation
+        const links = document.querySelectorAll('.admin-navbar-horizontal .nav-link');
+        const sections = document.querySelectorAll('.content-section');
+
+        links.forEach(link => {
+            link.addEventListener('click', function (e) {
+                if (this.getAttribute('href') !== '/logout') {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+
+                    links.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    sections.forEach(s => s.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                }
+            });
+        });
+
+        // Initial load
+        loadDashboardData();
+        loadProducts();
+        loadOrders();
+        loadClients();
+        loadReturns();
+
+        // Product search
+        document.getElementById('productSearch').addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#productsTableBody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    });
+
+    // Перевод статуса заказа на русский
+    function translateStatus(status) {
+        const map = {
+            'pending': 'Новый',
+            'processing': 'В обработке',
+            'ready': 'Готов',
+            'shipped': 'Отправлен',
+            'delivered': 'Доставлен',
+            'cancelled': 'Отменён'
+        };
+        return map[status] || status;
+    }
+
+    // Load return requests for admin
+    async function loadReturns() {
+        try {
+            const res = await fetch('/api/admin/returns');
+            if (!res.ok) throw new Error('Failed to load returns');
+            const rows = await res.json();
+            const tbody = document.getElementById('returnsTableBody');
+            tbody.innerHTML = '';
+            if (!rows || rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">Нет заявок на возврат</td></tr>';
+                return;
+            }
+
+            rows.forEach(r => {
+                const date = r.created_at ? parseTimestamp(r.created_at).toLocaleString('ru-RU') : '';
+                const statusMap = {
+                    'requested': 'На проверке',
+                    'approved': 'Одобрен (ждём товар)',
+                    'received': 'Товар получен',
+                    'processed': 'Завершён',
+                    'rejected': 'Отклонён'
+                };
+                const isPendingApproval = r.status === 'requested'
+                    || (r.status === 'approved' && !r.admin_id && !r.processed_at && !r.inspection_result);
+                const status = isPendingApproval ? 'На проверке' : (statusMap[r.status] || r.status || '');
+                const actions = [];
+
+                // If status is pending admin decision, show approve/reject buttons
+                if (isPendingApproval) {
+                    actions.push(`<button class="btn-sm btn-primary" onclick="inspectReturn(${r.id}, 'accepted')">Принять</button>`);
+                    actions.push(`<button class="btn-sm btn-danger" onclick="inspectReturn(${r.id}, 'rejected')">Отклонить</button>`);
+                }
+                // If status is 'received', show two buttons: accept with refund or reject
+                else if (r.status === 'received') {
+                    actions.push(`<button class="btn-sm btn-success" onclick="confirmReceiveReturn(${r.id})">Принять и вернуть деньги</button>`);
+                    actions.push(`<button class="btn-sm btn-warning" onclick="rejectReturnAfterReceive(${r.id})">Отклонить</button>`);
+                }
+                // If status is 'approved', waiting for user shipment
+                else if (r.status === 'approved') {
+                    actions.push(`<span class="text-muted">Ожидаем отправку</span>`);
+                }
+                // If processed or rejected
+                else {
+                    actions.push(`<span class="text-muted">Завершено</span>`);
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${r.id}</td>
+                        <td>${r.user_email || r.user_id}</td>
+                        <td>${r.product_name || r.product_id}</td>
+                        <td>${r.photo_url ? `<a href="${r.photo_url}" target="_blank"><img src="${r.photo_url}" style="max-width:60px;max-height:60px;"/></a>` : ''}</td>
+                        <td>${r.quantity || 1}</td>
+                        <td>${(r.reason || '').replace(/</g, '&lt;')}</td>
+                        <td>${status}</td>
+                        <td>${date}</td>
+                        <td>${actions.join(' ')}</td>
+                    </tr>`;
+            });
+        } catch (err) {
+            console.error('Error loading returns:', err);
+            const tbody = document.getElementById('returnsTableBody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Ошибка загрузки заявок</td></tr>';
+        }
+    }
+
+    // Inspect (approve/reject) a return request
+    function inspectReturn(id, result) {
+        const actionText = result === 'accepted' ? 'Принять' : 'Отклонить';
+        if (!confirm(`Подтвердить действие: ${actionText} возврат #${id}?`)) return;
+        fetch(`/api/admin/returns/${id}/inspect`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ inspection_result: result })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.success) {
+                    alert('Действие выполнено');
+                    loadReturns();
+                    loadProducts();
+                    loadOrders();
+                } else {
+                    alert(data.error || 'Не удалось выполнить действие');
+                }
+            })
+            .catch(err => {
+                console.error('Inspect return error:', err);
+                alert('Ошибка при обработке');
+            });
+    }
+
+    // Confirm receiving return and process refund
+    function confirmReceiveReturn(id) {
+        if (!confirm(`Подтвердить получение товара и вернуть деньги за возврат #${id}?`)) return;
+        fetch(`/api/admin/returns/${id}/receive`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.success) {
+                    alert('Товар получен, деньги возвращены');
+                    loadReturns();
+                    loadProducts();
+                    loadOrders();
+                } else {
+                    alert(data.error || 'Не удалось выполнить действие');
+                }
+            })
+            .catch(err => {
+                console.error('Confirm receive return error:', err);
+                alert('Ошибка при обработке');
+            });
+    }
+
+    // Reject return after receive (no refund)
+    function rejectReturnAfterReceive(id) {
+        if (!confirm(`Отклонить возврат #${id}? Деньги не будут возвращены.`)) return;
+        fetch(`/api/admin/returns/${id}/reject-after-receive`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.success) {
+                    alert('Возврат отклонён, деньги не возвращены');
+                    loadReturns();
+                    loadProducts();
+                    loadOrders();
+                } else {
+                    alert(data.error || 'Не удалось выполнить действие');
+                }
+            })
+            .catch(err => {
+                console.error('Reject return after receive error:', err);
+                alert('Ошибка при обработке');
+            });
+    }
+
+    // Functions to open/close modals
+    function openProductModal(product = null) {
+        const modal = document.getElementById('productModal');
+        const title = document.getElementById('productModalTitle');
+        if (product) {
+            title.textContent = 'Редактировать товар';
+            document.getElementById('productId').value = product.id;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productDescription').value = product.description;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            loadProductImages(product.id);
+        } else {
+            title.textContent = 'Добавить товар';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('productImages').innerHTML = '';
+        }
+        modal.classList.add('show');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+
+    // CRUD and data loading functions (to be implemented)
+    function loadDashboardData() {
+        // Load dashboard statistics
+        fetch('/api/admin/orders')
+            .then(response => response.json())
+            .then(orders => {
+                const newOrders = orders.filter(o => o.status === 'pending').length;
+                const processingOrders = orders.filter(o => o.status === 'processing').length;
+                document.getElementById('new-orders').textContent = newOrders;
+                document.getElementById('processing-orders').textContent = processingOrders;
+            })
+            .catch(error => console.error('Error loading dashboard:', error));
+    }
+
+    function loadProducts() {
+        console.log('Loading products...');
+        fetch('/api/products')
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(products => {
+                console.log('Products received:', products);
+                const tbody = document.getElementById('productsTableBody');
+                tbody.innerHTML = '';
+
+                if (!products || products.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">Товары не найдены</td></tr>';
+                    return;
+                }
+
+                products.forEach(product => {
+                    const row = document.createElement('tr');
+                    const userRole = '{{ session.role }}';
+                    const actionsColumn = userRole !== 'employee' ? `
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editProduct(${product.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    ` : '<td>—</td>';
+
+                    row.innerHTML = `
+                        <td>${product.id}</td>
+                        <td>
+                            <img src="${product.image_url || '/static/img/clothing/product_placeholder.jpeg'}" 
+                                 alt="${product.name}" 
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                        </td>
+                        <td>${product.name}</td>
+                        <td>${getCategoryName(product.category)}</td>
+                        <td>${product.price} ₽</td>
+                        <td class="${getStockClass(product.stock)}">${product.stock} шт.</td>
+                        ${actionsColumn}
+                    `;
+                    tbody.appendChild(row);
+                });
+                console.log('Products loaded successfully');
+            })
+            .catch(error => {
+                console.error('Error loading products:', error);
+                document.getElementById('productsTableBody').innerHTML =
+                    '<tr><td colspan="7" class="text-center text-danger">Ошибка загрузки товаров</td></tr>';
+            });
+    }
+
+    function getCategoryName(category) {
+        const categories = {
+            'men': 'Мужское',
+            'women': 'Женское',
+            'upperwear': 'Верхняя одежда',
+            'lowerwear': 'Нижняя одежда',
+            'footwear': 'Обувь',
+            'accessories': 'Аксессуары'
+        };
+        return categories[category] || category;
+    }
+
+    function getStockClass(stock) {
+        if (stock === 0) return 'stock-level-low';
+        if (stock < 10) return 'stock-level-low';
+        if (stock < 50) return 'stock-level-ok';
+        return 'stock-level-high';
+    }
+
+    function editProduct(productId) {
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                openProductModal(product);
+            })
+            .catch(error => {
+                console.error('Error loading product:', error);
+                alert('Ошибка при загрузке данных товара');
+            });
+    }
+
+    function deleteProduct(productId) {
+        if (!confirm('Вы уверены, что хотите удалить этот товар?')) {
+            return;
+        }
+
+        fetch(`/api/admin/products/${productId}`, {
+            method: 'DELETE'
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Товар успешно удалён');
+                    loadProducts();
+                } else {
+                    alert('Ошибка при удалении товара: ' + (data.message || 'Неизвестная ошибка'));
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting product:', error);
+                alert('Ошибка при удалении товара');
+            });
+    }
+
+    // Handle product form submission
+    document.getElementById('productForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const productId = document.getElementById('productId').value;
+        const productData = {
+            name: document.getElementById('productName').value,
+            description: document.getElementById('productDescription').value,
+            category: document.getElementById('productCategory').value,
+            price: parseFloat(document.getElementById('productPrice').value),
+            stock: parseInt(document.getElementById('productStock').value)
+        };
+
+        const url = productId ? `/api/admin/products/${productId}` : '/api/admin/products';
+        const method = productId ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(productData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(productId ? 'Товар успешно обновлен' : 'Товар успешно добавлен');
+                    closeModal('productModal');
+                    loadProducts();
+                } else {
+                    alert('Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+                }
+            })
+            .catch(error => {
+                console.error('Error saving product:', error);
+                alert('Ошибка при сохранении товара');
+            });
+    });
+
+    function loadOrders() {
+        fetch('/api/admin/orders')
+            .then(r => r.json())
+            .then(orders => {
+                // Новые заказы (pending)
+                const newOrders = (orders || []).filter(o => o.status === 'pending');
+                renderNewOrders(newOrders);
+                // Все заказы в таблицу
+                renderOrdersTable(orders || []);
+
+                // Поиск по таблице
+                const searchInput = document.getElementById('orderSearch');
+                if (searchInput && !searchInput._bound) {
+                    searchInput.addEventListener('input', function (e) {
+                        const term = e.target.value.toLowerCase();
+                        const rows = document.querySelectorAll('#ordersTableBody tr');
+                        rows.forEach(row => {
+                            row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+                        });
+                    });
+                    searchInput._bound = true;
+                }
+            })
+            .catch(err => {
+                console.error('Error loading orders:', err);
+                document.getElementById('ordersTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger">Ошибка загрузки заказов</td></tr>';
+                document.getElementById('newOrdersList').innerHTML = '<div class="text-danger">Ошибка загрузки новых заказов</div>';
+            });
+    }
+
+    function renderNewOrders(list) {
+        const box = document.getElementById('newOrdersList');
+        if (!box) return;
+        if (!list.length) {
+            box.innerHTML = '<div class="text-muted">Нет новых заказов</div>';
+            return;
+        }
+        let html = '';
+        list.forEach(o => {
+            const client = `${o.first_name || ''} ${o.last_name || ''}`.trim() || o.email || 'Клиент';
+            const created = parseTimestamp(o.created_at).toLocaleString('ru-RU');
+            html += `
+                <div style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border-color);padding:12px;margin-bottom:8px;background:#fff;">
+                    <div>
+                        <div style="font-weight:600;">Заказ #${o.id}</div>
+                        <div class="text-muted small">${client} • ${created}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <div style="font-weight:700;color:var(--primary-accent);">${o.total_price} ₽</div>
+                        <button class="btn-sm btn-primary" onclick="acceptOrder(${o.id})">Принять</button>
+                        <button class="btn-sm" onclick="viewOrder(${o.id})">Открыть</button>
+                    </div>
+                </div>`;
+        });
+        box.innerHTML = html;
+    }
+
+    function renderOrdersTable(orders) {
+        const tbody = document.getElementById('ordersTableBody');
+        if (!tbody) return;
+        if (!orders.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Заказы отсутствуют</td></tr>';
+            return;
+        }
+        let html = '';
+        orders.forEach(o => {
+            const client = `${o.first_name || ''} ${o.last_name || ''}`.trim() || o.email || 'Клиент';
+            const dateStr = parseTimestamp(o.created_at).toLocaleString('ru-RU');
+            html += `
+                <tr>
+                    <td>${o.id}</td>
+                    <td>${client}</td>
+                    <td>${translateStatus(o.status)}</td>
+                    <td>${o.total_price} ₽</td>
+                    <td>${dateStr}</td>
+                    <td>
+                        <button class="btn-sm" onclick="viewOrder(${o.id})">Открыть</button>
+                        ${o.status === 'pending' ? `<button class="btn-sm btn-primary" onclick="acceptOrder(${o.id})">Принять</button>` : ''}
+                    </td>
+                </tr>`;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function viewOrder(orderId) {
+        fetch(`/api/admin/orders/${orderId}`)
+            .then(r => r.json())
+            .then(order => {
+                const modal = document.getElementById('orderDetailModal');
+                const content = document.getElementById('orderDetailContent');
+                if (!modal || !content) return;
+                const terminalStatus = order.status === 'delivered' || order.status === 'cancelled';
+                let itemsHtml = '';
+                if (order.items && order.items.length) {
+                    itemsHtml = '<table><thead><tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>';
+                    order.items.forEach(it => {
+                        const name = it.name || '';
+                        const price = Number(it.price || 0);
+                        const qty = Number(it.quantity || 0);
+                        itemsHtml += `<tr><td>${name}</td><td>${qty}</td><td>${price} ₽</td><td>${price * qty} ₽</td></tr>`;
+                    });
+                    itemsHtml += '</tbody></table>';
+                } else {
+                    itemsHtml = '<div class="text-muted">Товары отсутствуют</div>';
+                }
+                content.innerHTML = `
+                    <div><strong>Заказ #${order.id}</strong></div>
+                    <div style="margin:12px 0;">
+                        <label for="orderStatus">Статус:</label>
+                        <select id="orderStatus" ${terminalStatus ? 'disabled' : ''} style="padding:6px 10px;border:1px solid var(--border-color);border-radius:4px;width:100%;margin-top:6px;">
+                            <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Новый</option>
+                            <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>В обработке</option>
+                            <option value="ready" ${order.status === 'ready' ? 'selected' : ''}>Готов</option>
+                            <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Отправлен</option>
+                            <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Доставлен</option>
+                            <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Отменен</option>
+                        </select>
+                        ${terminalStatus ? '<div class="text-muted small" style="margin-top:6px;">Статус завершённого заказа изменить нельзя.</div>' : ''}
+                    </div>
+                    <div>Итого: <strong>${order.total_price} ₽</strong></div>
+                    <hr/>
+                    ${itemsHtml}
+                    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end;">
+                        <button class="btn-sm" onclick="closeModal('orderDetailModal')">Закрыть</button>
+                        ${terminalStatus ? '' : `<button class="btn-sm btn-primary" onclick="saveOrderStatus(${order.id})">Сохранить</button>`}
+                    </div>
+                `;
+                modal.classList.add('show');
+            })
+            .catch(err => {
+                console.error('Error loading order detail:', err);
+                alert('Не удалось загрузить детали заказа');
+            });
+    }
+
+    function saveOrderStatus(orderId) {
+        const statusSelect = document.getElementById('orderStatus');
+        if (!statusSelect) {
+            alert('Не удалось найти выпадающий список статусов');
+            return;
+        }
+        const newStatus = statusSelect.value;
+
+        fetch(`/api/admin/orders/${orderId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.success) {
+                    alert('Статус заказа успешно обновлён');
+                    closeModal('orderDetailModal');
+                    loadDashboardData();
+                    loadOrders();
+                } else {
+                    alert('Не удалось обновить статус: ' + (res.message || 'Неизвестная ошибка'));
+                }
+            })
+            .catch(err => {
+                console.error('Error updating order status:', err);
+                alert('Ошибка при обновлении статуса');
+            });
+    }
+
+    function acceptOrder(orderId) {
+        fetch(`/api/admin/orders/${orderId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'processing' })
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.success) {
+                    loadDashboardData();
+                    loadOrders();
+                } else {
+                    alert('Не удалось обновить статус заказа');
+                }
+            })
+            .catch(err => {
+                console.error('Error updating order:', err);
+                alert('Ошибка при обновлении заказа');
+            });
+    }
+    function loadClients() {
+        fetch('/api/admin/clients')
+            .then(r => r.json())
+            .then(clients => {
+                const tbody = document.getElementById('clientsTableBody');
+                if (!tbody) return;
+                if (!clients || !clients.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center">Клиенты отсутствуют</td></tr>';
+                    return;
+                }
+                let html = '';
+                clients.forEach(c => {
+                    const name = `${(c.first_name || '').trim()} ${(c.last_name || '').trim()}`.trim() || 'Клиент';
+                    const blocked = !!c.is_blocked;
+                    const hasOpenReturns = !!c.has_open_returns;
+                    html += `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td>${name}</td>
+                            <td>${c.email || ''}</td>
+                            <td>${c.phone || ''}</td>
+                            <td>
+                                <span class="badge ${blocked ? 'bg-danger' : 'bg-success'}">${blocked ? 'Заблокирован' : 'Активен'}</span>
+                            </td>
+                            <td>
+                                <button class="btn-sm" onclick="viewClient(${c.id})">Открыть</button>
+                                <button class="btn-sm ${blocked ? 'btn-success' : 'btn-warning'}" ${!blocked && hasOpenReturns ? 'disabled title="Нельзя заблокировать: есть незавершённые заявки на возврат"' : ''} onclick="toggleClientBlock(${c.id}, ${blocked ? 'false' : 'true'})">
+                                    ${blocked ? 'Разблокировать' : 'Заблокировать'}
+                                </button>
+                                <button class="btn-sm btn-danger" ${hasOpenReturns ? 'disabled title="Нельзя удалить: есть незавершённые заявки на возврат"' : ''} onclick="deleteClient(${c.id})">Удалить</button>
+                            </td>
+                        </tr>`;
+                });
+                tbody.innerHTML = html;
+
+                const searchInput = document.getElementById('clientSearch');
+                if (searchInput && !searchInput._bound) {
+                    searchInput.addEventListener('input', function (e) {
+                        const term = e.target.value.toLowerCase();
+                        const rows = document.querySelectorAll('#clientsTableBody tr');
+                        rows.forEach(row => {
+                            row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+                        });
+                    });
+                    searchInput._bound = true;
+                }
+            })
+            .catch(err => {
+                console.error('Error loading clients:', err);
+                const tbody = document.getElementById('clientsTableBody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Ошибка загрузки клиентов</td></tr>';
+            });
+    }
+
+    function viewClient(userId) {
+        fetch(`/api/admin/clients/${userId}`)
+            .then(r => r.json())
+            .then(u => {
+                if (!u || u.error) { alert('Клиент не найден'); return; }
+                const modal = document.getElementById('clientDetailModal');
+                const content = document.getElementById('clientDetailContent');
+                if (!modal || !content) return;
+                const name = `${(u.first_name || '').trim()} ${(u.last_name || '').trim()}`.trim() || 'Клиент';
+                const hasOpenReturns = !!u.has_open_returns;
+                content.innerHTML = `
+                    <div style="line-height:1.7">
+                        <div><strong>Имя:</strong> ${name}</div>
+                        <div><strong>Email:</strong> ${u.email || ''}</div>
+                        <div><strong>Телефон:</strong> ${u.phone || ''}</div>
+                        <div><strong>Адрес:</strong> ${u.address || ''}</div>
+                        <div><strong>Статус:</strong> ${u.is_blocked ? 'Заблокирован' : 'Активен'}</div>
+                        <div><strong>Баллы лояльности:</strong> ${u.loyalty_points ?? 0}</div>
+                        ${hasOpenReturns ? '<div class="text-warning"><strong>Внимание:</strong> есть незавершённые заявки на возврат</div>' : ''}
+                        <div><strong>Зарегистрирован:</strong> ${u.created_at ? parseTimestamp(u.created_at).toLocaleString('ru-RU') : ''}</div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+                        <button class="btn-sm ${u.is_blocked ? 'btn-success' : 'btn-warning'}" ${!u.is_blocked && hasOpenReturns ? 'disabled title="Нельзя заблокировать: есть незавершённые заявки на возврат"' : ''} onclick="toggleClientBlock(${u.id}, ${u.is_blocked ? 'false' : 'true'})">
+                            ${u.is_blocked ? 'Разблокировать' : 'Заблокировать'}
+                        </button>
+                        <button class="btn-sm btn-danger" ${hasOpenReturns ? 'disabled title="Нельзя удалить: есть незавершённые заявки на возврат"' : ''} onclick="deleteClient(${u.id})">Удалить</button>
+                        <button class="btn-sm" onclick="closeModal('clientDetailModal')">Закрыть</button>
+                    </div>`;
+                modal.classList.add('show');
+            })
+            .catch(err => {
+                console.error('Error loading client detail:', err);
+                alert('Ошибка при загрузке данных клиента');
+            });
+    }
+
+    function toggleClientBlock(userId, blocked) {
+        fetch(`/api/admin/clients/${userId}/block`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ blocked })
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.success) {
+                    loadClients();
+                    viewClient(userId);
+                } else {
+                    alert(res.error || 'Не удалось изменить статус пользователя');
+                }
+            })
+            .catch(err => {
+                console.error('Error toggling client block:', err);
+                alert('Ошибка при изменении статуса пользователя');
+            });
+    }
+
+    function deleteClient(userId) {
+        if (!confirm('Удалить пользователя? Это действие необратимо.')) return;
+        fetch(`/api/admin/clients/${userId}`, {
+            method: 'DELETE'
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.success) {
+                    loadClients();
+                    const modal = document.getElementById('clientDetailModal');
+                    if (modal && modal.classList.contains('show')) {
+                        closeModal('clientDetailModal');
+                    }
+                } else {
+                    alert(res.error || 'Не удалось удалить пользователя');
+                }
+            })
+            .catch(err => {
+                console.error('Error deleting client:', err);
+                alert('Ошибка при удалении пользователя');
+            });
+    }
+
+    function loadProductImages(productId) {
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                const container = document.getElementById('productImages');
+                const images = product.images || [];
+                if (images.length === 0) {
+                    container.innerHTML = '<p>Нет изображений</p>';
+                    return;
+                }
+                container.innerHTML = images.map(img => `
+                    <div class="d-inline-block me-2 mb-2 position-relative">
+                        <img src="${img.url}" alt="Product image" style="width: 100px; height: 100px; object-fit: cover; border: 1px solid #ddd;">
+                        ${img.is_main ? '<span class="badge bg-primary position-absolute top-0 start-0">Главное</span>' : ''}
+                        <button class="btn btn-sm btn-danger position-absolute top-0 end-0" onclick="deleteProductImage(${productId}, ${images.indexOf(img)})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `).join('');
+            })
+            .catch(error => {
+                console.error('Error loading product images:', error);
+            });
+    }
+
+    function uploadProductImage() {
+        const fileInput = document.getElementById('imageUpload');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert('Выберите файл');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        fetch('/api/upload-image', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const productId = document.getElementById('productId').value;
+                    if (productId) {
+                        // Add to product
+                        fetch(`/api/admin/products/${productId}/images`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ image_url: data.image_url, is_main: false, display_order: 0 })
+                        })
+                            .then(() => {
+                                loadProductImages(productId);
+                                fileInput.value = '';
+                            });
+                    } else {
+                        alert('Сначала сохраните товар');
+                    }
+                } else {
+                    alert('Ошибка загрузки: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error uploading image:', error);
+                alert('Ошибка загрузки изображения');
+            });
+    }
+
+    function deleteProductImage(productId, imageIndex) {
+        if (!confirm('Удалить изображение?')) return;
+
+        fetch(`/api/products/${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                const images = product.images || [];
+                if (imageIndex < images.length) {
+                    const imageId = images[imageIndex].id; // Assuming images have id
+                    fetch(`/api/admin/products/${productId}/images/${imageId}`, {
+                        method: 'DELETE'
+                    })
+                        .then(() => loadProductImages(productId));
+                }
+            });
+    }
+</script>
+{% endblock %}

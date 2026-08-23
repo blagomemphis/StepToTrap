@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+
+{% block title %}Панель курьера{% endblock %}
+
+{% block content %}
+<style>
+    .admin-container {
+        min-height: 100vh;
+        background-color: var(--background-light);
+    }
+
+    .admin-main {
+        flex: 1;
+        padding: 30px;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .admin-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .content-section {
+        background: #fff;
+        padding: 20px;
+        border-radius: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+        margin-bottom: 20px;
+        display: none;
+        border: 1px solid var(--border-color);
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    table th {
+        background-color: var(--secondary-accent);
+        color: #fff;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid var(--secondary-accent);
+        text-transform: uppercase;
+    }
+
+    table tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color .2s;
+    }
+
+    table tbody tr:hover {
+        background-color: var(--background-light);
+    }
+
+    table td {
+        padding: 12px 15px;
+        vertical-align: middle;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: .85rem;
+        margin: 0 2px;
+        border-radius: 3px;
+        border: none;
+        cursor: pointer;
+        transition: all .2s;
+    }
+
+    .btn-sm.btn-primary {
+        background-color: var(--primary-accent);
+        color: #fff;
+    }
+
+    .btn-sm.btn-primary:hover {
+        background-color: var(--secondary-accent);
+        transform: translateY(-1px);
+    }
+
+    .btn-sm.btn-danger {
+        background-color: #dc3545;
+        color: #fff;
+    }
+
+    .btn-sm.btn-danger:hover {
+        background-color: #c82333;
+        transform: translateY(-1px);
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, .5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-content {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
+        max-width: 600px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+        padding: 0;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-close:hover {
+        color: #000;
+    }
+
+    .form-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+    }
+
+    .order-details {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--background-light);
+    }
+</style>
+
+<div class="admin-container">
+    <div class="admin-navbar-horizontal">
+        <ul class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link active" href="#" data-section="deliveries"><i
+                        class="fas fa-shipping-fast"></i> <span>Доставки</span></a></li>
+            <li class="nav-item ms-auto"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i>
+                    <span>Выход</span></a></li>
+        </ul>
+    </div>
+    <div class="admin-main container-fluid">
+        <div class="admin-header">
+            <h1>Панель курьера</h1>
+            <div>
+                {% set full_name = ((session.get('first_name','') ~ ' ' ~ session.get('last_name','')).strip()) %}
+                Привет, {{ full_name if full_name else session.get('username', 'Курьер') }}!
+            </div>
+        </div>
+
+        <div id="deliveries" class="content-section active">
+            <div class="section-header">
+                <h2>Заказы, готовые к доставке</h2>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Заказ</th>
+                            <th>Клиент</th>
+                            <th>Телефон</th>
+                            <th>Адрес доставки</th>
+                            <th>Сумма</th>
+                            <th>Дата создания</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deliveries-table">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Загрузка...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения доставки -->
+<div id="confirmModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Подтверждение доставки</h2>
+            <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+        </div>
+        <p>Вы уверены, что хотите изменить статус заказа <strong id="modal-order-id"></strong> на <strong
+                id="modal-status-text"></strong>?</p>
+
+        <div class="order-details">
+            <p><strong>Клиент:</strong> <span id="modal-client-name"></span></p>
+            <p><strong>Телефон:</strong> <span id="modal-client-phone"></span></p>
+            <p><strong>Адрес:</strong> <span id="modal-delivery-address"></span></p>
+        </div>
+
+        <h3 style="margin-top: 20px; margin-bottom: 12px;">Товары в заказе:</h3>
+        <div id="modal-items"
+            style="background: var(--background-light); padding: 12px; border-radius: 4px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border-color);">
+            <p class="text-muted">Загрузка товаров...</p>
+        </div>
+
+        <div class="form-buttons">
+            <button type="button" class="btn-action btn-cancel" onclick="closeConfirmModal()">Отмена</button>
+            <button type="button" class="btn-action" id="confirm-button"
+                onclick="confirmUpdateStatus()">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentOrderId = null;
+    let currentStatus = null;
+
+    // helper to parse timestamps reliably
+    // Treat naive timestamps (no timezone) as LOCAL time to avoid +3h offsets.
+    function parseTimestamp(ts) {
+        if (!ts) return null;
+        try {
+            if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(ts)) return new Date(ts);
+            const m = ts.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+            if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+            return new Date(ts);
+        } catch (e) { return new Date(ts); }
+    }
+
+    // Навигация (на будущее, если секции добавятся)
+    document.querySelectorAll('.admin-navbar-horizontal .nav-link').forEach(link => {
+        link.addEventListener('click', function (e) {
+            if (this.getAttribute('href') !== '/logout') {
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+                document.querySelectorAll('.admin-navbar-horizontal .nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                document.getElementById(sectionId).classList.add('active');
+            }
+        });
+    });
+
+    // Загрузка заказов для курьера
+    async function loadDeliveries() {
+        try {
+            const response = await fetch('/api/courier/orders');
+            const orders = await response.json();
+
+            const tbody = document.getElementById('deliveries-table');
+            tbody.innerHTML = '';
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999;">Нет заказов, готовых к доставке.</td></tr>';
+                return;
+            }
+
+            orders.forEach(order => {
+                const date = parseTimestamp(order.created_at).toLocaleString('ru-RU');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${order.id}</td>
+                        <td>${order.first_name || ''} ${order.last_name || ''}</td>
+                        <td><strong>${order.phone || 'Не указан'}</strong></td>
+                        <td>${order.delivery_address || 'Не указан'}</td>
+                        <td>${parseFloat(order.total_price).toLocaleString('ru-RU')} ₽</td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="btn-sm btn-primary" onclick="openConfirmModal(${order.id}, 'delivered', '${order.first_name || ''} ${order.last_name || ''}', '${order.phone || ''}', '${order.delivery_address || ''}')">Доставлен</button>
+                            <button class="btn-sm btn-danger" onclick="openConfirmModal(${order.id}, 'cancelled', '${order.first_name || ''} ${order.last_name || ''}', '${order.phone || ''}', '${order.delivery_address || ''}')">Отмена</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        } catch (error) {
+            console.error('Error loading deliveries:', error);
+            const tbody = document.getElementById('deliveries-table');
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Ошибка загрузки заказов.</td></tr>';
+        }
+    }
+
+    // Модальное окно
+    function openConfirmModal(orderId, status, clientName, clientPhone, deliveryAddress) {
+        currentOrderId = orderId;
+        currentStatus = status;
+
+        const statusText = status === 'delivered' ? 'Доставлен' : 'Отменён';
+
+        document.getElementById('modal-order-id').textContent = '#' + orderId;
+        document.getElementById('modal-status-text').textContent = statusText;
+        document.getElementById('modal-client-name').textContent = clientName;
+        document.getElementById('modal-client-phone').textContent = clientPhone;
+        document.getElementById('modal-delivery-address').textContent = deliveryAddress;
+
+        document.getElementById('confirm-button').textContent = statusText;
+
+        // Загружаем товары для этого заказа
+        loadOrderItems(orderId);
+
+        document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').classList.remove('show');
+        currentOrderId = null;
+        currentStatus = null;
+    }
+
+    async function loadOrderItems(orderId) {
+        try {
+            const response = await fetch(`/api/courier/orders/${orderId}/details`);
+            const data = await response.json();
+
+            if (!data.success || !data.items || data.items.length === 0) {
+                document.getElementById('modal-items').innerHTML = '<p class="text-muted">Товары не найдены</p>';
+                return;
+            }
+
+            let itemsHtml = '';
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            data.items.forEach((item, index) => {
+                totalQty += item.quantity;
+                totalPrice += parseFloat(item.price) * item.quantity;
+
+                const imageUrl = item.image_url || '/static/img/clothing/product_placeholder.jpeg';
+                const sizeText = item.size ? `<br><small style="color: #666;">Размер: <strong>${item.size}</strong></small>` : '';
+
+                itemsHtml += `
+                    <div style="display: flex; align-items: flex-start; padding: 10px; border-bottom: 1px solid #ddd; gap: 10px;">
+                        <img src="${imageUrl}" alt="${item.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; flex-shrink: 0;">
+                        <div style="flex: 1;">
+                            <p style="margin: 0 0 5px 0; font-weight: 500;">${item.name}</p>
+                            ${sizeText}
+                            <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem;">
+                                ${item.quantity} шт. × ${parseFloat(item.price).toLocaleString('ru-RU')} ₽ = <strong>${(parseFloat(item.price) * item.quantity).toLocaleString('ru-RU')} ₽</strong>
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            itemsHtml += `
+                <div style="padding: 10px; background: #f9f9f9; font-weight: 600; border-top: 2px solid #ddd; text-align: right;">
+                    Итого: ${totalQty} шт. на сумму ${totalPrice.toLocaleString('ru-RU')} ₽
+                </div>
+            `;
+
+            document.getElementById('modal-items').innerHTML = itemsHtml;
+        } catch (error) {
+            console.error('Error loading order items:', error);
+            document.getElementById('modal-items').innerHTML = '<p class="text-danger">Ошибка загрузки товаров</p>';
+        }
+    }
+
+    async function confirmUpdateStatus() {
+        if (!currentOrderId || !currentStatus) return;
+
+        try {
+            const response = await fetch(`/api/courier/orders/${currentOrderId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: currentStatus })
+            });
+
+            if (response.ok) {
+                const statusLabel = currentStatus === 'delivered' ? 'Доставлен' : 'Отменён';
+                alert(`Статус заказа #${currentOrderId} успешно обновлён на «${statusLabel}».`);
+                closeConfirmModal();
+                loadDeliveries(); // Перезагружаем список
+            } else {
+                const errorData = await response.json();
+                alert(`Ошибка обновления статуса: ${errorData.error || 'Неизвестная ошибка'}`);
+            }
+        } catch (error) {
+            console.error('Error updating status:', error);
+            alert('Произошла ошибка при отправке запроса.');
+        }
+    }
+
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDeliveries();
+    });
+</script>
+{% endblock %}
