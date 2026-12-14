@@ -59,3 +59,6 @@ venv/
 __pycache__/
 .DS_Store
 *.pyc
+
+tests.zip
+.pytest_cache/
